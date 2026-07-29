@@ -1,0 +1,310 @@
+\chapter{El Incidente: Reconstrucción del Ataque a través de la Cyber Kill Chain y MITRE ATT\&CK}
+\label{chap:incidente}
+
+\section{Mapeo del Ataque a la Cyber Kill Chain y MITRE ATT\&CK}
+
+Esta sección documenta el ataque completo desde la perspectiva del adversario. Para cada fase de la Cyber Kill Chain se describen las acciones ejecutadas, el objetivo táctico que el atacante persigue con cada una de ellas y las técnicas MITRE ATT\&CK empleadas para alcanzarlo. La exposición se organiza de modo que \textbf{cada tabla corresponde a una Táctica de MITRE ATT\&CK} dentro de su respectiva fase de la Cyber Kill Chain. Además, cada acción se vincula con los artefactos del sistema víctima donde el analista puede localizar evidencias forenses, proporcionando así una guía directa para la reconstrucción del incidente.
+
+La Cyber Kill Chain establece el orden cronológico de la exposición: desde el reconocimiento inicial hasta las acciones finales sobre el objetivo. No obstante, conviene señalar que este orden es inverso al flujo habitual de una investigación \acrshort{dfir}. En la práctica, el analista rara vez dispone de visibilidad sobre las fases iniciales de la intrusión; la investigación suele arrancar a partir de los indicadores de impacto y, desde esas evidencias, reconstruir la cadena de eventos hacia fases anteriores. Por tanto, una lectura en sentido inverso de las secciones que siguen reproduce con mayor fidelidad el proceso de análisis forense.
+
+El objetivo de esta sección es ofrecer una guía técnica estructurada que relacione de forma directa:
+\begin{itemize}
+    \item La fase de la Cyber Kill Chain,
+    \item La Táctica MITRE ATT\&CK asociada a cada objetivo táctico,
+    \item Las Técnicas concretas desarrolladas dentro de dicha táctica y su procedimiento técnico,
+    \item Los artefactos del sistema donde podría hallarse evidencia forense de cada acción.
+\end{itemize}
+
+\subsection{Resumen de Fases del Ataque}
+
+El desglose general y resumen de las distintas fases que componen la intrusión se encuentra detallado en el capítulo de Metodología (véase la Sección~\ref{sec:indice-fases-ataque}).
+
+A continuación, en las siguientes secciones de este capítulo, se analiza en detalle cada una de dichas fases, profundizando en las acciones específicas del atacante organizadas por Tácticas de MITRE ATT\&CK y los artefactos forenses concretos donde se manifiestan sus evidencias en el sistema comprometido.
+
+
+
+
+\subsection{Reconocimiento} \label{sec:reconocimiento}
+
+En la fase de Reconocimiento, el atacante recopila información sobre la organización objetivo con un propósito concreto: identificar vectores de entrada viables y reducir la incertidumbre antes de comprometer recursos en las fases posteriores. Las decisiones que tome en las fases de Armamento y Entrega dependen directamente de la inteligencia obtenida aquí: sistemas operativos desplegados, software instalado, políticas de seguridad perimetral, presencia de soluciones \acrshort{edr} y hábitos de los usuarios.
+
+Desde el punto de vista del analista, estas actividades se sitúan fuera del perímetro de la organización y preceden al incidente propiamente dicho. Su detección corresponde al ámbito de la seguridad preventiva: monitorización de actividades de escaneo dirigidas a los \textit{endpoints} expuestos, revisión de bases de datos de credenciales filtradas comercializadas en foros clandestinos y supervisión de cualquier actividad externa que sugiera la recopilación de información previa a un ataque.
+
+
+
+\subsection{Armamento} \label{sec:armamento}
+
+En la fase de Armamento, el atacante transforma la inteligencia obtenida durante el reconocimiento en capacidad ofensiva concreta: desarrolla los \textit{payloads}, selecciona las herramientas y despliega la infraestructura que empleará a lo largo de la intrusión. Cada decisión técnica adoptada en esta fase ---el tipo de \textit{shellcode}, el mecanismo de evasión, el protocolo de comunicación del \acrshort{c2}--- responde directamente a las condiciones del entorno objetivo identificadas previamente.
+
+Las acciones llevadas a cabo por el atacante en esta fase se describen en el capítulo \textit{Red Team Notes} (ver Sección~\ref{chap:red-team}), donde se detallan, desde la perspectiva ofensiva, el desarrollo de los \textit{payloads}, las decisiones técnicas adoptadas y la infraestructura desplegada.
+
+Desde el punto de vista del analista, al igual que el reconocimiento, esta fase se sitúa fuera del perímetro de la organización. Sin embargo, existen servicios de \textit{threat intelligence} que realizan escaneos continuos de Internet en busca de infraestructuras maliciosas ---servidores de \textit{Cobalt Strike}, \textit{Sliver} u otros \acrshort{c2} con configuraciones por defecto o \textit{fingerprinting} débil---. Estos servicios permiten a la organización detectar tempranamente activos maliciosos asociados a campañas activas y aplicar medidas preventivas, como el bloqueo proactivo de conexiones hacia dichas infraestructuras.
+
+
+\subsection{Entrega} \label{sec:entrega}
+
+La fase de Entrega marca el primer contacto directo entre el atacante y la organización víctima, y con ello el inicio del incidente. El objetivo del adversario es introducir el primer \textit{payload} en el entorno objetivo. Para ello emplea un dispositivo \textit{BadUSB}, un vector de acceso físico que ofrece una ventaja decisiva: al emular un dispositivo de interfaz humana (\acrshort{hid}), el sistema operativo lo reconoce como un teclado legítimo y le otorga la misma confianza que a cualquier periférico de entrada, eludiendo controles de seguridad de red ---filtros de correo, proxies web--- y políticas de bloqueo de almacenamiento USB convencionales.
+
+Para un análisis detallado de las decisiones ofensivas tomadas durante esta fase, véase el Capítulo~\ref{chap:red-team}, Sección~\ref{sec:bad-usb}.
+
+\subsubsection{Mapeo por Tácticas MITRE ATT\&CK}
+
+En esta fase, el adversario necesita superar el perímetro de seguridad e iniciar la ejecución de código en el sistema víctima. Para ello articula dos tácticas consecutivas:
+
+\begin{itemize}
+    \item \textbf{Initial Access (TA0001) (Tabla~\ref{tab:tactica-initial-access-entrega}):} El atacante necesita establecer un punto de entrada inicial en el sistema sin disponer de credenciales ni depender de la interacción del usuario. El dispositivo \textit{BadUSB} explota una debilidad estructural del modelo de confianza de los sistemas operativos: no existe un mecanismo nativo que permita distinguir un teclado \acrshort{hid} malicioso de uno legítimo, por lo que el dispositivo es aceptado sin restricciones en el momento de la conexión física.
+
+    \item \textbf{Execution (TA0002) (Tabla~\ref{tab:tactica-execution-entrega}):} Una vez que el sistema ha reconocido el dispositivo como un teclado legítimo, el atacante necesita convertir ese acceso físico en ejecución de código. La emulación \acrshort{hid} permite inyectar pulsaciones de teclas a velocidad de máquina, abriendo un intérprete de comandos y ejecutando instrucciones antes de que el usuario pueda reaccionar. De este modo, un dispositivo físico se transforma en un vector de ejecución remota de código.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Initial Access (TA0001) — Fase de Entrega}
+    \label{tab:tactica-initial-access-entrega}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Initial Access (TA0001)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Replication Through Removable Media (T1091) & El atacante conecta físicamente un dispositivo \textit{BadUSB} al equipo víctima. El sistema operativo lo enumera simultáneamente como unidad removible y como periférico \acrshort{hid}, reconociéndolo como un teclado legítimo. Al no requerir controladores adicionales ni autorización del usuario, el dispositivo supera de forma transparente las políticas de bloqueo de almacenamiento USB convencionales. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Execution (TA0002) — Fase de Entrega}
+    \label{tab:tactica-execution-entrega}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Execution (TA0002)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Input Injection (T1674) & Tras ser reconocido como teclado, el \textit{BadUSB} inyecta de forma automatizada una secuencia de pulsaciones de teclas: ejecuta la combinación \texttt{Win + R} para invocar el diálogo de ejecución, escribe \texttt{powershell.exe} y lanza los comandos de descarga y ejecución del \textit{payload} inicial. Todo el proceso se completa en fracciones de segundo, sin requerir interacción del usuario. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Artefactos relevantes}
+
+\begin{itemize}
+    \item \textbf{Event Log (System / DriverFrameworks-UserMode)}: Registra la conexión y enumeración del dispositivo USB, incluyendo el identificador del dispositivo y la marca temporal de conexión, lo que permite demostrar la presencia física del \textit{BadUSB} en el equipo.
+    \item \textbf{Sysmon (EID~1 — Process Create)}: Registra la creación del proceso \texttt{powershell.exe} invocado desde \texttt{explorer.exe} como resultado de la secuencia de teclas inyectada por el dispositivo.
+\end{itemize}
+
+
+\subsection{Explotación} \label{sec:explotacion}
+
+En la fase de Explotación (Stage 1), el atacante ejecuta por primera vez código malicioso en el sistema víctima y establece una conexión remota interactiva (\textit{reverse shell}) con su servidor. La motivación estratégica es clara: el \textit{BadUSB} proporcionó acceso físico puntual, pero el atacante necesita transformar ese contacto efímero en un canal de control remoto persistente que no requiera proximidad física continuada. La \textit{reverse shell} cumple exactamente esta función: al ser una conexión saliente iniciada desde el host víctima, atraviesa los \textit{firewalls} perimetrales que bloquearían una conexión entrante, y proporciona al atacante una sesión interactiva de comandos sobre el sistema comprometido.
+
+Para una descripción detallada del desarrollo y funcionamiento de este \textit{payload}, véase el Capítulo~\ref{chap:red-team}, Sección~\ref{sec:shellcode}.
+
+\subsubsection{Mapeo por Tácticas MITRE ATT\&CK}
+
+Durante esta fase, el atacante persigue dos objetivos inmediatos: ejecutar código capaz de neutralizar defensas en tiempo de ejecución y establecer el primer canal de comunicación bidireccional con su infraestructura. Para ello despliega dos tácticas:
+
+\begin{itemize}
+    \item \textbf{Execution (TA0002) (Tabla~\ref{tab:tactica-execution-explotacion}):} El atacante emplea PowerShell como motor de ejecución porque ofrece acceso directo al \textit{framework} .NET y a las APIs de Windows, permite ejecutar código íntegramente en memoria y, al ser un binario firmado del sistema, no activa políticas de \textit{whitelisting} de aplicaciones. Dentro de este contexto, la evasión de \acrshort{amsi} es un paso previo indispensable: sin ella, el motor antimalware interceptaría y bloquearía el contenido del \textit{script} antes de que alcanzase ejecución.
+
+    \item \textbf{Command and Control (TA0011) (Tabla~\ref{tab:tactica-c2-explotacion}):} El objetivo táctico es romper el aislamiento del host infectado estableciendo el primer canal interactivo hacia el servidor del atacante. La conexión se diseña como saliente (\textit{reverse shell}) porque la mayoría de \textit{firewalls} corporativos permiten tráfico de salida pero bloquean conexiones entrantes no solicitadas hacia estaciones de trabajo. Al iniciar la conexión desde el interior de la red, el atacante elude estas restricciones perimetrales.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Execution (TA0002) — Fase de Explotación}
+    \label{tab:tactica-execution-explotacion}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Execution (TA0002)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Command and Scripting Interpreter: PowerShell (T1059.001) & Ejecución del \textit{script} desofuscado en PowerShell que prepara el entorno de ejecución: primero realiza un \textit{bypass} de \acrshort{amsi} en memoria para desactivar la inspección del contenido de los \textit{scripts}, y a continuación invoca la descarga del \textit{payload} secundario desde el servidor del atacante. \\ \hline
+        User Execution: Malicious File (T1204.002) & Ejecución del binario descargado mediante el parámetro \texttt{-WindowStyle Hidden}, que lanza el proceso en segundo plano sin generar una ventana visible, ocultando la actividad maliciosa al usuario. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Command and Control (TA0011) — Fase de Explotación}
+    \label{tab:tactica-c2-explotacion}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Command and Control (TA0011)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Ingress Tool Transfer (T1105) & El \textit{script} descarga un archivo con nombre aleatorio (\texttt{2fd19d11-d4b7-46d1-94db-7edd16980d15.tmp}) desde el servidor del atacante hacia el directorio temporal del usuario (\texttt{\$env:TEMP}) y lo renombra con extensión \texttt{.exe}. El uso de un nombre con formato de GUID y la ubicación en el directorio temporal buscan mimetizar el archivo con los ficheros temporales legítimos del sistema. \\ \hline
+        Remote Services / Reverse Shell (T1021) & El binario ejecutado abre un \textit{socket} TCP saliente hacia el puerto de escucha del atacante, estableciendo una \textit{shell} de comandos interactiva que permite la ejecución remota de instrucciones sobre el sistema comprometido. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Artefactos relevantes}
+
+\begin{itemize}
+    \item \textbf{PowerShell Operational Log (EID~4104 — ScriptBlockLogging)}: Registra el contenido íntegro del \textit{script} ejecutado, incluyendo la URL de descarga y los comandos de ejecución, independientemente de la ofuscación aplicada al código fuente.
+    \item \textbf{Sysmon (EID~1 — ProcessCreate / EID~3 — NetworkConnect)}: El EID~1 captura la creación del proceso del binario descargado en \texttt{\$env:TEMP}, y el EID~3 registra la conexión TCP saliente de la \textit{reverse shell} hacia la IP y puerto del servidor del atacante.
+    \item \textbf{\$MFT}: Registra las marcas temporales MACB de creación y renombrado del fichero ejecutable en el directorio temporal, permitiendo establecer con precisión el momento de la descarga.
+\end{itemize}
+
+
+\subsection{Instalación} \label{sec:instalacion}
+
+En la fase de Instalación (Stage 2), la prioridad del atacante es la supervivencia del compromiso. La \textit{reverse shell} obtenida en la fase anterior es inherentemente frágil: se ejecuta en un proceso temporal, carece de mecanismo de persistencia y se perderá en cuanto el usuario cierre la sesión o reinicie el equipo. El atacante necesita transicionar desde ese acceso efímero hacia un implante sigiloso y persistente que sobreviva a reinicios del sistema y que no dependa del vector de entrada inicial.
+
+Para lograrlo, el atacante emplea técnicas de \textit{\acrshort{dll} Hijacking}, \textit{Side Loading} y \textit{\acrshort{dll} Proxying} que le permiten ejecutar su código dentro del contexto de una aplicación legítima (Calibre). Esta elección no es casual: el código malicioso hereda la reputación y la confianza del proceso anfitrión, las herramientas de seguridad son menos propensas a inspeccionar la actividad de un proceso firmado y conocido, y el atacante puede beneficiarse de cualquier exclusión o regla de \textit{whitelisting} preexistente para esa aplicación. Finalmente, una tarea programada garantiza la reactivación automática del implante tras cada reinicio.
+
+Un análisis en profundidad de estos procedimientos ofensivos se encuentra en el Capítulo~\ref{chap:red-team}, Secciones~\ref{sec:dll-hijacking} y~\ref{sec:persistencia}.
+
+\subsubsection{Mapeo por Tácticas MITRE ATT\&CK}
+
+El atacante articula la instalación en torno a tres tácticas que, en conjunto, garantizan que el implante sea invisible para las defensas, operativo en el entorno del usuario y capaz de sobrevivir a reinicios:
+
+\begin{itemize}
+    \item \textbf{Defense Evasion (TA0005) (Tabla~\ref{tab:tactica-defense-evasion-instalacion}):} El atacante necesita ocultar sus componentes maliciosos de los productos de seguridad. Para ello integra la \acrshort{dll} maliciosa en la estructura de directorios de una aplicación legítima y emplea \textit{DLL Proxying}: la biblioteca maliciosa suplanta el nombre de la original y reenvía todas las llamadas legítimas a la \acrshort{dll} auténtica (renombrada). De este modo, la aplicación anfitriona continúa funcionando con normalidad, evitando anomalías funcionales que alertarían al usuario o a los sistemas de monitorización.
+
+    \item \textbf{Execution (TA0002) (Tabla~\ref{tab:tactica-execution-instalacion}):} El atacante transfiere la \acrshort{dll} maliciosa desde su servidor \acrshort{c2} al directorio de trabajo del binario legítimo, instalando así el segundo \textit{stage} del ataque que sustituirá a la \textit{reverse shell} temporal.
+
+    \item \textbf{Persistence (TA0003) (Tabla~\ref{tab:tactica-persistence-instalacion}):} El atacante necesita garantizar que el compromiso sobreviva a reinicios del sistema y cierres de sesión. Mediante la creación de una tarea programada que ejecuta el binario legítimo de Calibre al inicio del sistema, el atacante asegura que la carga de la \acrshort{dll} maliciosa ---y con ella la reactivación del implante--- se produzca de forma automática, sin requerir intervención del usuario ni depender del canal de acceso inicial.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Defense Evasion (TA0005) — Fase de Instalación}
+    \label{tab:tactica-defense-evasion-instalacion}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Defense Evasion (TA0005)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        File and Directory Permissions Modification (T1222) & Copia del ejecutable legítimo de Calibre al directorio \texttt{\%LOCALAPPDATA\%\textbackslash Microsoft\textbackslash WindowsApps}, una ubicación con permisos de escritura para el usuario y que, al figurar en la variable \texttt{PATH} del sistema, permite al atacante controlar el orden de búsqueda y carga de bibliotecas. \\ \hline
+        Hijack Execution Flow: DLL Search Order Hijacking (T1574.001) & Ubicación de la \acrshort{dll} maliciosa \texttt{calibre-launcher.dll} en el mismo directorio que el ejecutable legítimo. Dado que Windows busca las bibliotecas primero en el directorio del ejecutable antes que en las rutas del sistema, la \acrshort{dll} maliciosa se carga con prioridad sobre la legítima. \\ \hline
+        Masquerading: Match Legitimate Name or Location (T1036.005) & Renombrado de la \acrshort{dll} legítima a \texttt{calibre-launcher-old.dll} y suplantación de su nombre original por la biblioteca maliciosa. Esta actúa como \textit{proxy}: intercepta la carga, ejecuta el código malicioso y reenvía todas las llamadas de función a la \acrshort{dll} original renombrada, manteniendo el funcionamiento normal de la aplicación. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Execution (TA0002) — Fase de Instalación}
+    \label{tab:tactica-execution-instalacion}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Execution (TA0002)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Ingress Tool Transfer (T1105) & Descarga de la \acrshort{dll} maliciosa \texttt{calibre-launcher.dll} desde el servidor \acrshort{c2} hacia el directorio donde se ubica el binario legítimo de Calibre, completando el despliegue del segundo \textit{stage} del ataque. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Persistence (TA0003) — Fase de Instalación}
+    \label{tab:tactica-persistence-instalacion}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Persistence (TA0003)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Scheduled Task/Job (T1053) & Creación de la tarea programada \texttt{calibre-update} configurada para ejecutarse al inicio del sistema. La tarea invoca \texttt{calibre-debug.exe}, lo que desencadena automáticamente la carga de la \acrshort{dll} maliciosa mediante el mecanismo de \textit{DLL Hijacking} descrito, garantizando la reactivación del implante tras cada reinicio sin intervención del usuario. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Artefactos relevantes}
+
+\begin{itemize}
+    \item \textbf{\$MFT}: Registro de las operaciones de copia del ejecutable legítimo, creación de la \acrshort{dll} maliciosa y renombrado de la \acrshort{dll} original, con marcas temporales MACB que permiten reconstruir la secuencia exacta de la instalación.
+    \item \textbf{Sysmon (EID~11 — FileCreate / EID~7 — ImageLoad)}: El EID~11 registra la creación de la \acrshort{dll} maliciosa en el directorio del usuario, y el EID~7 captura su carga en el espacio de memoria del proceso legítimo de Calibre, evidenciando la relación entre ambos.
+    \item \textbf{TaskScheduler Operational Log (EID~106, 200, 201)}: Documenta el registro de la tarea programada \texttt{calibre-update} (EID~106) y sus ejecuciones posteriores al inicio del sistema (EID~200, 201).
+\end{itemize}
+
+
+\subsection{Mando y Control (C2)} \label{sec:comando-control}
+
+Con la instalación completada, el atacante dispone de un implante persistente alojado en un proceso legítimo. El siguiente paso es activar la capacidad operacional plena: el implante de \textit{Sliver C2} cargado mediante \textit{Reflective Loading} representa una mejora sustancial respecto a la \textit{reverse shell} inicial. Opera íntegramente en memoria (\textit{fileless}), se comunica a través de canales HTTPS cifrados que se mimetizan con el tráfico de navegación legítimo y proporciona un \textit{framework} completo de mando y control. Esta fase establece la capacidad operativa a largo plazo del atacante, permitiéndole ejecutar comandos, desplegar herramientas adicionales y pivotar dentro del entorno comprometido.
+
+Para una descripción detallada sobre la carga reflectiva en memoria y la infraestructura C2, consúltese el Capítulo~\ref{chap:red-team}, Secciones~\ref{sec:reflective} y~\ref{sec:infraestructura}.
+
+\subsubsection{Mapeo por Tácticas MITRE ATT\&CK}
+
+El atacante persigue en esta fase mantener una comunicación bidireccional estable e indetectable con el host comprometido. Para ello combina dos tácticas complementarias: evasión de defensas para evitar la detección del implante en el \textit{endpoint}, y mando y control para asegurar la comunicación a nivel de red.
+
+\begin{itemize}
+    \item \textbf{Defense Evasion (TA0005) (Tabla~\ref{tab:tactica-defense-evasion-c2}):} El atacante necesita que el implante resida exclusivamente en memoria RAM, sin crear archivos en disco. La razón es que los \textit{payloads} almacenados en disco son detectables mediante análisis estático de firmas y escaneo de archivos por parte de soluciones antivirus y \acrshort{edr}. La carga reflectiva inyecta el implante directamente en la memoria del proceso anfitrión sin emplear las APIs estándar de carga de módulos (\texttt{LoadLibrary}), que son monitorizadas por las herramientas de seguridad. El resultado es una región de memoria ejecutable sin respaldo en disco (\textit{unbacked memory}), invisible para los mecanismos de detección basados en archivos.
+
+    \item \textbf{Command and Control (TA0011) (Tabla~\ref{tab:tactica-c2-c2}):} El atacante elige HTTPS como protocolo de comunicación porque resulta prácticamente indistinguible del tráfico de navegación web legítimo. El cifrado de extremo a extremo impide que los dispositivos de inspección de red analicen el contenido de las comunicaciones, mientras que el patrón de \textit{beaconing} periódico ---peticiones HTTPS espaciadas a intervalos regulares--- imita el comportamiento habitual de aplicaciones web que comprueban actualizaciones o cargan contenido dinámico.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Defense Evasion (TA0005) — Fase de Comando y Control}
+    \label{tab:tactica-defense-evasion-c2}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Defense Evasion (TA0005)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Reflective Code Loading (T1620) & La \acrshort{dll} maliciosa descarga el implante \textit{Sliver} desde el servidor \acrshort{c2} y lo inyecta directamente en la memoria del proceso anfitrión mediante carga reflectiva. El implante se aloja en una región de memoria ejecutable sin respaldo en disco (\textit{unbacked memory}), sin utilizar las APIs convencionales de carga de módulos (\texttt{LoadLibrary}), evitando así los \textit{hooks} de monitorización que las soluciones de seguridad colocan sobre dichas funciones. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Command and Control (TA0011) — Fase de Comando y Control}
+    \label{tab:tactica-c2-c2}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Command and Control (TA0011)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Application Layer Protocol: Web Protocols (T1071.001) & El implante \textit{Sliver} mantiene comunicación con el servidor \acrshort{c2} mediante peticiones HTTPS periódicas (\textit{beaconing}). El tráfico se mimetiza con patrones de navegación web legítima, dificultando su distinción por parte de dispositivos de inspección perimetral. \\ \hline
+        Encrypted Channel (T1573) & Toda la comunicación entre el implante y el servidor \acrshort{c2} se cifra de extremo a extremo, impidiendo que herramientas de inspección de red ---incluso aquellas que realizan interceptación TLS--- puedan analizar el contenido de los comandos transmitidos. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Artefactos relevantes}
+
+\begin{itemize}
+    \item \textbf{Volcado de Memoria RAM}: Identificación del implante \textit{Sliver} en regiones de memoria ejecutable sin respaldo en disco (\textit{unbacked memory}), la evidencia principal de la técnica de carga reflectiva.
+    \item \textbf{Sysmon (EID~3 — NetworkConnect)}: Conexión de red saliente iniciada desde el proceso anfitrión hacia la IP del servidor \acrshort{c2}, con patrón de \textit{beaconing} periódico identificable mediante análisis temporal de las conexiones.
+    \item \textbf{Suricata Log}: Detección de indicadores de red anómalos asociados a comunicaciones \acrshort{c2}: certificados TLS autofirmados, firmas JA3/JA3S no reconocidas y patrones de \textit{beaconing} con intervalos regulares.
+\end{itemize}
+
+
+\subsection{Acciones sobre el objetivo} \label{sec:acciones-sobre-objetivo}
+
+Esta fase representa la culminación de toda la cadena de ataque. Cada fase anterior ---reconocimiento, armamento, entrega, explotación, instalación y establecimiento de mando y control--- ha sido un paso necesario para alcanzar este punto: la capacidad de ejecutar acciones arbitrarias sobre el sistema comprometido con el nivel de acceso y sigilo necesarios. En un escenario real, esta fase materializaría el objetivo final del adversario: exfiltración de datos, despliegue de \textit{ransomware} o sabotaje de sistemas. En este escenario controlado, el atacante demuestra el nivel de acceso alcanzado mediante una acción de impacto simulado que evidencia su capacidad operativa sin provocar daños reales.
+
+\subsubsection{Mapeo por Tácticas MITRE ATT\&CK}
+
+En la fase final de la intrusión, el atacante materializa su objetivo operacional mediante la táctica de Impacto:
+
+\begin{itemize}
+    \item \textbf{Impact (TA0040) (Tabla~\ref{tab:tactica-impact-acciones}):} El objetivo del atacante es demostrar su capacidad para alterar, manipular o afectar la disponibilidad e integridad de los activos del sistema víctima. En este escenario didáctico, el adversario despliega un \textit{assembly} .NET inyectado en memoria desde el implante \textit{Sliver} que genera un indicador de compromiso controlado en el escritorio del usuario. Esta acción simula el impacto que tendría un ataque de \textit{ransomware}: demuestra la capacidad de ejecutar código arbitrario en el contexto del usuario comprometido ---capacidad que, en un escenario real, permitiría el cifrado masivo de archivos, la exfiltración de datos sensibles o la destrucción de sistemas--- sin causar daños irreversibles.
+\end{itemize}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Táctica: Impact (TA0040) — Fase de Acciones sobre el Objetivo}
+    \label{tab:tactica-impact-acciones}
+    \renewcommand{\arraystretch}{1.3}
+    \small
+    \begin{tabularx}{\textwidth}{|K{4.2cm}|L|}
+        \hline
+        \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Impact (TA0040)} \\ \hline
+        \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
+        Data Manipulation (T1565) & Desde el implante \textit{Sliver}, el atacante invoca un \textit{assembly} .NET cargado directamente en memoria del proceso anfitrión. Este \textit{assembly} genera el archivo \texttt{desktop\_proof.txt} en el escritorio del usuario como indicador de compromiso (IOC), demostrando la capacidad de escritura en disco y ejecución de código arbitrario que, en un ataque real, se emplearía para el cifrado de archivos o la exfiltración de datos. \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection{Artefactos relevantes}
+
+\begin{itemize}
+    \item \textbf{Sysmon (EID~11 — FileCreate / EID~7 — ImageLoad)}: El EID~11 captura la creación del fichero \texttt{desktop\_proof.txt} en el escritorio del usuario, y el EID~7 registra la carga de las bibliotecas del \textit{runtime} .NET CLR en el proceso anfitrión, evidenciando la ejecución de un \textit{assembly} inyectado.
+    \item \textbf{.NET CLR Logs (ETW)}: Evidencia de la carga dinámica del \textit{assembly} .NET en memoria, incluyendo los eventos de inicialización del CLR dentro de un proceso que no es una aplicación .NET nativa.
+    \item \textbf{Volcado de Memoria RAM}: Extracción del \textit{assembly} .NET inyectado en memoria para su desensamblado e inspección de código, permitiendo determinar las acciones exactas ejecutadas por el atacante.
+\end{itemize}

@@ -1,0 +1,64 @@
+
+
+\chapter{Background}
+\label{chap:background}
+
+\section{MITRE ATT\&CK}
+
+MITRE ATT\&CK es una base de conocimiento pública y de acceso abierto que cataloga el comportamiento real de adversarios en intrusiones documentadas. A diferencia de las taxonomías de vulnerabilidades (como CVE) o las clasificaciones de malware por familias, ATT\&CK se centra en describir \textit{qué hace} el atacante una vez dentro de un sistema, no en \textit{cómo entró} ni en \textit{qué herramienta usó}. Esto lo convierte en el marco de referencia estándar tanto para la simulación de adversarios como para la detección y el análisis forense, ya que proporciona un vocabulario común que conecta directamente las acciones ofensivas con las estrategias defensivas.
+
+Su estructura se organiza en tres niveles de abstracción jerárquicos:
+
+\begin{itemize}
+    \item \textbf{Tácticas (el ``para qué'')}: Representan el objetivo táctico que el adversario persigue en un momento dado de la intrusión. Cada táctica responde a una necesidad operativa concreta ---obtener acceso inicial, elevar privilegios, evadir defensas, exfiltrar información--- y define el \textit{por qué} de las acciones del atacante. Las tácticas se corresponden con las columnas de la matriz ATT\&CK y proporcionan el contexto estratégico de cada acción.
+
+    \item \textbf{Técnicas (el ``qué'')}: Describen el método concreto que el adversario emplea para cumplir una táctica. Cada técnica es una acción observable y clasificable: \textit{phishing} como mecanismo de acceso inicial, inyección de procesos como mecanismo de evasión, o \textit{beaconing} HTTPS como mecanismo de mando y control. Una misma táctica puede alcanzarse mediante múltiples técnicas, y una misma técnica puede servir a distintas tácticas según el contexto. Las subtécnicas refinan este nivel, detallando variantes específicas dentro de una técnica general.
+
+    \item \textbf{Procedimientos (el ``cómo'')}: Constituyen la implementación concreta de una técnica en un escenario específico. Detallan los pasos exactos, las herramientas, los parámetros y los artefactos generados por un atacante determinado. Un procedimiento debe ser lo suficientemente preciso como para que el \textit{Red Team} pueda reproducirlo fielmente y el \textit{Blue Team} pueda derivar de él reglas de detección específicas. Los procedimientos son el nivel donde la abstracción del marco se traduce en evidencia forense concreta.
+\end{itemize}
+
+Este modelo jerárquico ---táctica, técnica, procedimiento--- es el que estructura el análisis del incidente desarrollado en este trabajo (Capítulo~\ref{chap:incidente}): cada acción del atacante se mapea a una táctica que define su objetivo, una técnica que describe su método y un procedimiento que detalla su implementación concreta junto con los artefactos forenses donde se manifiesta.
+
+\section{Cyber Kill Chain (CKC)}
+
+La \textit{Cyber Kill Chain}, desarrollada por Lockheed Martin, modela las fases operativas que un adversario debe completar para ejecutar una intrusión con éxito. Su valor reside en que impone una secuencia lógica sobre el ataque: cada fase depende del éxito de la anterior y habilita la siguiente. Esto permite al analista comprender la intrusión como un proceso encadenado con dependencias claras, no como una colección de eventos aislados, y al defensor identificar puntos de interrupción en cada fase.
+
+El modelo define siete fases:
+
+\begin{enumerate}
+    \item \textbf{Reconocimiento}: El adversario recopila información sobre la organización objetivo ---sistemas expuestos, software desplegado, estructura organizativa, presencia en línea--- para identificar vectores de entrada viables y reducir la incertidumbre antes de comprometer recursos.
+    \item \textbf{Armamento}: A partir de la inteligencia obtenida, el adversario desarrolla o adapta los \textit{payloads}, selecciona las herramientas y despliega la infraestructura que empleará durante la intrusión. Cada decisión técnica responde a las condiciones del entorno objetivo identificadas en la fase anterior.
+    \item \textbf{Entrega}: El adversario transmite el \textit{payload} al objetivo mediante el vector seleccionado ---correo electrónico, dispositivo físico, explotación de servicios expuestos---, marcando el primer contacto directo con la organización víctima.
+    \item \textbf{Explotación}: El \textit{payload} se activa en el sistema víctima, consiguiendo la primera ejecución de código. Esta fase puede implicar la explotación de una vulnerabilidad de software, la interacción del usuario o, como en este trabajo, la inyección automatizada de comandos.
+    \item \textbf{Instalación}: El adversario consolida su presencia en el sistema mediante el despliegue de un implante y mecanismos de persistencia que garanticen la supervivencia del compromiso frente a reinicios o cierres de sesión.
+    \item \textbf{Mando y Control (\acrshort{c2})}: El adversario establece un canal de comunicación bidireccional con el host comprometido que le permite ejecutar comandos, desplegar herramientas adicionales y controlar la operación de forma remota.
+    \item \textbf{Acciones sobre Objetivos}: El adversario ejecuta la finalidad operacional de la intrusión: exfiltración de datos, cifrado de archivos, sabotaje de sistemas o, como en este escenario, la demostración controlada del nivel de acceso alcanzado.
+\end{enumerate}
+
+La Cyber Kill Chain constituye el eje organizativo del Capítulo~\ref{chap:incidente}, donde cada una de sus fases estructura la exposición del ataque. Dentro de cada fase, las acciones del atacante se clasifican mediante las Tácticas y Técnicas de MITRE ATT\&CK descritas en la sección anterior, conectando así ambos marcos: la Cyber Kill Chain proporciona la secuencia cronológica y la lógica de dependencias entre fases, mientras que MITRE ATT\&CK aporta la granularidad técnica para describir y clasificar cada acción concreta.
+
+\section{Threat Intelligence}
+
+La \textit{Threat Intelligence} (Inteligencia de Amenazas) es la disciplina que transforma datos en bruto sobre actores maliciosos ---sus motivaciones, capacidades, infraestructura y patrones de actuación--- en información procesable que permite tomar decisiones de seguridad fundamentadas. En el contexto de la simulación de adversarios, la inteligencia de amenazas cumple una función específica: proporciona la base factual sobre la que se diseñan escenarios realistas. Sin ella, una simulación carecería de alineación con el panorama de amenazas real y su valor formativo se vería comprometido.
+
+Las fuentes de inteligencia de amenazas relevantes para la simulación de adversarios incluyen análisis técnicos de incidentes publicados por equipos de respuesta (\acrshort{cert}s, fabricantes de seguridad), alertas de organismos gubernamentales de ciberseguridad, investigaciones de la industria sobre campañas activas y, de forma especialmente relevante, colecciones estructuradas de \acrshort{ttp}s mantenidas por la comunidad. Entre estas últimas destaca la \textit{Adversary Emulation Library} \cite{mitreAEL}, desarrollada por el \textit{MITRE Center for Threat-Informed Defense}, que proporciona planes de emulación completos basados en el comportamiento documentado de grupos \acrshort{apt} reales. Estos planes describen las tácticas, técnicas y procedimientos observados en intrusiones concretas, ofreciendo una base verificable y reproducible para la construcción de escenarios de entrenamiento.
+
+En este trabajo, aunque no se emula un adversario real sino que se diseña un atacante \textit{ad hoc} con fines didácticos, las técnicas seleccionadas y su encadenamiento a lo largo de la Cyber Kill Chain reflejan patrones de comportamiento documentados en intrusiones reales, asegurando que el escenario mantenga un nivel de realismo relevante para la formación del analista.
+
+\section{Windows Internals}
+
+Las técnicas ofensivas empleadas en este trabajo ---inyección de código en memoria, carga reflectiva de bibliotecas, resolución dinámica de funciones mediante el \acrshort{peb}, manipulación del orden de carga de \acrshort{dll}s--- operan directamente sobre las estructuras internas del sistema operativo Windows. Para comprenderlas, y para interpretar los artefactos forenses que generan, es imprescindible conocer los mecanismos que Windows utiliza para gestionar la memoria virtual, los procesos, los \textit{threads} y la carga de ejecutables.
+
+Esta sección presenta los conceptos clave de la arquitectura interna de Windows que sustentan las técnicas descritas en los capítulos posteriores. Está concebida como material de referencia al que el lector puede acudir cuando necesite profundizar en un concepto específico: cómo se traduce una dirección virtual a una dirección física, qué información contiene el \acrshort{peb} de un proceso, cómo se estructura un fichero \acrshort{pe} o qué implica la separación entre \textit{User Mode} y \textit{Kernel Mode}. Su objetivo es proporcionar la base teórica necesaria para que las explicaciones técnicas del Capítulo~\ref{chap:red-team} y el análisis forense del Capítulo~\ref{chap:incidente} resulten accesibles incluso para lectores sin experiencia previa en \textit{internals} de Windows.
+
+\input{chapters/windows_internals/annex-virtual-memory.tex}
+\newpage
+\input{chapters/windows_internals/annex-process.tex}
+\newpage
+\input{chapters/windows_internals/annex-pe-files.tex}
+\newpage
+\input{chapters/windows_internals/annex-dynamic-link-library.tex}
+\newpage
+\input{chapters/windows_internals/annex-threads.tex}
+\newpage
+\input{chapters/windows_internals/annex-ring-levels.tex}

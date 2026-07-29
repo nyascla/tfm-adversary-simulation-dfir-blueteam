@@ -1,0 +1,65 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{epigraph}
+\usepackage{framed}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{pdfpages}
+\usepackage{float}
+\usepackage[acronym,nonumberlist,toc]{glossaries}
+
+\newcolumntype{L}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{K}[1]{>{\RaggedRight\bfseries\columncolor{gray!15}\arraybackslash}p{#1}}
+
+\bibliographystyle{IEEEtran}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\makenoidxglossaries
+\input{extras/glossary.tex}
+
+\begin{document}
+
+% --- Front matter ---
+\input{chapters/abstract.tex}
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\glsaddall
+\printnoidxglossary[type=\acronymtype,title=Glosario de Acrónimos]
+
+% --- Chapters ---
+\input{chapters/chap-introduccion.tex}
+\input{chapters/chap-background.tex}
+\input{chapters/chap-metodologia.tex}
+\input{chapters/chap-el-incidente.tex}
+\input{chapters/chap-red-team-notes.tex}
+
+% --- Annexes ---
+\includepdf[pages=-]{ods_etsinf_latex/latex/ods_etsinf_anexo.pdf}
+
+% --- Results and bibliography ---
+\input{extras/results.tex}
+\newpage
+\bibliography{extras/references.bib}
+
+\end{document}

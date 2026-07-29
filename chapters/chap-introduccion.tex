@@ -1,0 +1,105 @@
+
+
+\chapter{Introducción}
+
+\section{Alcance}
+
+La capacidad de un analista de ciberseguridad para detectar, investigar y responder ante un incidente depende directamente de su comprensión del adversario: qué técnicas emplea, cómo las encadena a lo largo de una intrusión y qué decisiones técnicas motivan cada acción. Este trabajo aborda esa necesidad mediante el diseño, desarrollo y ejecución controlada de un ciberataque realista que recorre el ciclo completo de intrusión, desde el acceso inicial hasta las acciones finales sobre el sistema comprometido.
+
+El trabajo produce tres resultados concretos. En primer lugar, un conjunto de artefactos forenses extraídos de los sistemas comprometidos, que constituye la base para ejercicios de análisis forense y respuesta a incidentes. En segundo lugar, una documentación estructurada del ataque que establece la trazabilidad entre cada acción ofensiva, la técnica MITRE ATT\&CK asociada y los artefactos donde se manifiesta su evidencia. En tercer lugar, el código fuente completo de todos los \textit{payloads} y técnicas de inyección desarrollados manualmente, junto con la documentación de las decisiones técnicas adoptadas en cada fase, lo que permite al analista estudiar, reproducir y experimentar con cada componente ofensivo.
+
+El alcance del trabajo integra así la perspectiva defensiva y la ofensiva: el analista puede reconstruir el incidente a partir de las evidencias, pero también comprender cómo y por qué el atacante construyó cada herramienta y la desplegó en una secuencia determinada, desarrollando una comprensión del adversario que va más allá del reconocimiento de indicadores aislados.
+
+\section{Justificación}
+
+Este trabajo se enmarca en la disciplina de \textit{simulación de adversarios} (\textit{Adversary Simulation}), una metodología que reproduce el comportamiento de un atacante real en un entorno controlado con el fin de evaluar la eficacia de los sistemas de defensa y las capacidades del personal de seguridad.
+
+En este caso, la simulación no se orienta a la evaluación de controles técnicos, sino a la formación de analistas. Los recursos formativos disponibles en ciberseguridad suelen presentar técnicas aisladas o proporcionar artefactos forenses descontextualizados, sin ofrecer al analista acceso al proceso ofensivo que los originó. Esta fragmentación dificulta la adquisición de una visión integral del ciclo de ataque y la comprensión de las motivaciones del adversario en cada fase. El presente trabajo aborda esta carencia proporcionando un escenario completo ---ataque, documentación y artefactos--- que permite al analista practicar la detección, la investigación y la interpretación de un incidente de principio a fin, comprendiendo tanto las evidencias que debe buscar como las decisiones del atacante que las generaron.
+
+\section{Diferenciación frente a otros recursos formativos}
+
+Los recursos didácticos disponibles en el ámbito de la ciberseguridad ofensiva y defensiva suelen adoptar uno de dos enfoques: o bien presentan técnicas individuales de forma aislada ---un módulo sobre inyección de DLL, otro sobre persistencia, otro sobre análisis de memoria---, o bien proporcionan escenarios preconfigurados donde el analista trabaja directamente sobre artefactos ya generados, sin acceso al proceso ofensivo que los originó. En ambos casos, el analista adquiere competencias parciales, pero no desarrolla una visión integrada de cómo las distintas fases de una intrusión se articulan entre sí ni de las decisiones técnicas que motivan cada acción del adversario.
+
+Este trabajo se diferencia en dos aspectos que, combinados, definen su valor formativo:
+
+\begin{itemize}
+    \item \textbf{Cobertura integral de la Cyber Kill Chain desde la perspectiva del atacante.} El escenario no se limita a una técnica o una fase concreta, sino que documenta la intrusión completa ---desde el acceso inicial mediante BadUSB hasta las acciones finales sobre el objetivo--- mostrando cómo cada fase depende de las anteriores y condiciona las siguientes. El analista puede así comprender la lógica encadenada del ataque: por qué el atacante elige un vector de acceso determinado, cómo esa elección condiciona el desarrollo del payload, por qué necesita establecer persistencia antes de desplegar el implante definitivo, y cómo cada decisión responde a una necesidad operativa concreta dentro del flujo de la intrusión.
+
+    \item \textbf{Desarrollo manual de todos los payloads y técnicas de inyección.} El shellcode se programa en ensamblador, la técnica de DLL Hijacking y Proxying se implementa desde cero, y la carga reflectiva en memoria se construye sin depender de herramientas automatizadas. Todo el código fuente se proporciona junto con una explicación detallada de cada decisión de diseño. Esta profundidad técnica en el ámbito del desarrollo de malware (\textit{malware development}) permite al analista ir más allá de la superficie de las técnicas que debe detectar: puede inspeccionar cómo se construye un shellcode posicional-independiente, entender por qué una DLL maliciosa necesita reenviar las exportaciones de la original, o estudiar cómo un implante se carga en memoria sin tocar disco. El objetivo es que el analista pueda reproducir, modificar y experimentar con cada componente, creando sus propias variaciones para profundizar en su comprensión.
+\end{itemize}
+
+La combinación de estos dos aspectos ---visión completa del ciclo de ataque y profundidad técnica en la construcción de cada herramienta ofensiva--- es lo que distingue este trabajo de otros recursos formativos. Un analista que comprende no solo \textit{qué} técnicas emplea un adversario, sino también \textit{cómo} las construye y \textit{por qué} las encadena en una secuencia determinada, está mejor preparado para detectar, investigar y responder ante intrusiones reales.
+
+
+
+\section{Contribución}
+
+El objetivo principal de este trabajo es fortalecer la capacidad de detección, investigación y respuesta de los analistas de ciberseguridad mediante una comprensión profunda del comportamiento del adversario. Para alcanzar este objetivo, el trabajo diseña, desarrolla y ejecuta un ciberataque realista en un entorno controlado de laboratorio. El escenario cubre el ciclo completo de intrusión: acceso inicial mediante dispositivo \textit{BadUSB}, evasión de \acrshort{amsi}, desarrollo de \textit{shellcode} en ensamblador (\textit{reverse shell}), inyección de código mediante \acrshort{dll} Hijacking (\textit{Side Loading}, \textit{\acrshort{dll} Proxying} y \textit{Reflective Loading}), despliegue de un implante de \textit{Sliver C2} cargado íntegramente en memoria y establecimiento de persistencia mediante tareas programadas con LOLBins.
+
+Una decisión de diseño central es el desarrollo manual de todos los \textit{payloads} y técnicas de inyección, evitando deliberadamente el uso de herramientas automatizadas. El código fuente completo se proporciona junto con una explicación detallada de cada decisión técnica, con el objetivo de que el analista pueda reproducir, estudiar, modificar y experimentar con cada componente ofensivo. Esta aproximación parte de la premisa de que un contacto directo con el desarrollo de código malicioso ---inspeccionar cómo se construye un \textit{shellcode} posicional-independiente, entender por qué una \acrshort{dll} maliciosa necesita reenviar las exportaciones de la original, o estudiar cómo un implante se carga en memoria sin tocar disco--- fortalece la capacidad analítica del defensor de un modo que la formación basada en indicadores aislados no puede proporcionar.
+
+El resultado es un recurso que genera un conjunto de artefactos forenses trazables a cada acción ofensiva ejecutada, acompañado de una documentación completa que establece la trazabilidad bidireccional entre cada acción del atacante, la técnica MITRE ATT\&CK asociada y las evidencias donde se manifiesta su rastro. El analista puede así reconstruir el incidente desde la perspectiva forense, comprender las decisiones técnicas y las motivaciones del adversario en cada fase, y experimentar directamente con las herramientas ofensivas para profundizar en su conocimiento del atacante.
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth]{\includegraphics[width=1.3\textwidth]{figures/contribucion.png}}
+    \caption{Visión general del trabajo: el diseño y desarrollo manual del ataque (Fase~1) se ejecuta en un entorno controlado de laboratorio (Fase~2), generando artefactos forenses trazables a MITRE ATT\&CK (Fase~3) que constituyen el material de formación para el analista (Resultado).}
+    \label{fig:contribucion}
+\end{figure}
+
+Este objetivo se descompone en cuatro subobjetivos, cada uno de los cuales aborda una dimensión necesaria del trabajo.
+
+\subsection{O1: Diseño y ejecución de un escenario de intrusión completo a lo largo de toda la Cyber Kill Chain}
+
+La mayoría de recursos formativos en ciberseguridad presentan técnicas ofensivas de forma aislada: un módulo sobre inyección de \acrshort{dll}, otro sobre persistencia, otro sobre análisis de memoria. Este enfoque fragmentado impide al analista comprender cómo las distintas fases de una intrusión se articulan entre sí y cómo las decisiones tomadas en una fase condicionan las siguientes. Este subobjetivo aborda esa carencia mediante el diseño y ejecución de un escenario que recorre todas las fases de la Cyber Kill Chain, mostrando la intrusión como un proceso encadenado donde cada fase tiene un propósito táctico concreto y depende del éxito de las anteriores.
+
+\begin{itemize}
+    \item Definir un perfil de atacante \textit{ad hoc} con tácticas, técnicas y procedimientos realistas, adaptado a los objetivos formativos del ejercicio.
+    \item Diseñar un ataque estructurado en dos fases: acceso inicial mediante \textit{BadUSB} y establecimiento de \textit{reverse shell} (Stage 1), seguido de despliegue de implante persistente en memoria mediante \acrshort{dll} Hijacking y \textit{Sliver C2} (Stage 2).
+    \item Desplegar la infraestructura de laboratorio: dominio Active Directory (GOAD-Light), estación de trabajo Windows 11 con protecciones nativas, Sysmon para telemetría de \textit{endpoint} y Suricata para monitorización de red.
+    \item Ejecutar la intrusión completa en el entorno controlado y documentar cronológicamente cada acción a lo largo de la Cyber Kill Chain.
+\end{itemize}
+
+\subsection{O2: Desarrollo manual de todos los \textit{payloads} y técnicas de inyección}
+
+Este subobjetivo constituye el núcleo técnico del trabajo y responde a una convicción formativa: un analista que comprende cómo se construye el código malicioso está mejor preparado para detectarlo y analizarlo. En lugar de emplear herramientas automatizadas de generación de \textit{payloads}, todos los componentes ofensivos se desarrollan desde cero, con el código fuente completo y una explicación detallada de cada decisión de diseño. El objetivo es que el analista pueda estudiar cada componente, reproducirlo, modificarlo y crear sus propias variaciones, estableciendo un contacto directo con el desarrollo de \textit{malware} que los recursos formativos convencionales no proporcionan.
+
+\begin{itemize}
+    \item Programar el \textit{shellcode} de la \textit{reverse shell} en ensamblador x86, resolviendo los tres pilares fundamentales: \textit{Position-Independent Code} (\acrshort{pic}), \textit{Runtime Linking} mediante recorrido del \acrshort{peb} y la \textit{Export Table}, y cumplimiento estricto de la \acrshort{abi} de Windows.
+    \item Implementar el \textit{bypass} de \acrshort{amsi} mediante \textit{Memory Patching via Reflection} para neutralizar la inspección de \textit{scripts} en PowerShell.
+    \item Desarrollar la técnica de \acrshort{dll} Hijacking weaponizada: \textit{Side Loading} para forzar la carga de la \acrshort{dll} maliciosa, \textit{\acrshort{dll} Proxying} para mantener la funcionalidad de la aplicación legítima, y \textit{Reflective Loading} para inyectar el implante en memoria sin tocar disco.
+    \item Desplegar la infraestructura \acrshort{c2} del atacante: servidor de entrega de \textit{payloads}, servidor temporal para la \textit{reverse shell} y servidor de \textit{Sliver C2} con comunicaciones HTTPS cifradas.
+    \item Implementar el mecanismo de persistencia mediante tareas programadas con LOLBins, camuflando la reactivación del implante como una actualización legítima de software.
+    \item Desarrollar el \textit{assembly} .NET de post-explotación para la ejecución de acciones finales desde el implante en memoria.
+    \item Publicar todo el código fuente con documentación detallada que permita la reproducción, el estudio y la experimentación con cada componente.
+\end{itemize}
+
+\subsection{O3: Generación de artefactos forenses con trazabilidad completa hacia MITRE ATT\&CK}
+
+El producto principal del trabajo dirigido al analista es el conjunto de artefactos forenses extraídos de los sistemas comprometidos. Sin embargo, estos artefactos solo tienen valor formativo si existe una trazabilidad directa entre cada evidencia y la acción ofensiva que la originó. Este subobjetivo establece esa trazabilidad de forma bidireccional: desde la acción del atacante hacia el artefacto donde se manifiesta, y desde el artefacto hacia la técnica MITRE ATT\&CK que lo generó. De este modo, el analista puede tanto reconstruir el incidente a partir de las evidencias como verificar que su investigación ha cubierto todas las acciones del adversario.
+
+\begin{itemize}
+    \item Recopilar las evidencias forenses del sistema comprometido: volcado de memoria RAM, logs de eventos (PowerShell, Sysmon, TaskScheduler, Security), artefactos del sistema de archivos (\$MFT, Prefetch, Amcache) y capturas de tráfico de red (Suricata).
+    \item Mapear cada acción ofensiva ejecutada a la Táctica y Técnica MITRE ATT\&CK correspondiente, documentando el procedimiento concreto empleado.
+    \item Identificar y documentar los artefactos específicos del sistema víctima donde cada acción deja evidencia, indicando los \textit{Event IDs}, rutas de archivos y regiones de memoria relevantes.
+    \item Validar que la totalidad de los artefactos son detectables y analizables con herramientas forenses estándar de la industria (KAPE, Volatility 3, EvtxECmd, Wireshark).
+\end{itemize}
+
+\subsection{O4: Documentación dual del ataque como recurso formativo autónomo}
+
+El trabajo debe funcionar como un recurso formativo completo y autocontenido que el analista pueda utilizar de forma autónoma. Para ello, la documentación se estructura en dos perspectivas complementarias: la perspectiva defensiva, que muestra qué ocurrió y dónde buscar las evidencias, y la perspectiva ofensiva, que explica cómo y por qué el atacante actuó de cada manera. Esta dualidad permite al analista elegir su nivel de profundidad: puede intentar resolver el caso únicamente con los artefactos, consultar la guía de evidencias cuando necesite orientación, o estudiar en detalle la construcción de cada técnica ofensiva para comprender su funcionamiento interno.
+
+\begin{itemize}
+    \item Documentar el incidente desde la perspectiva de la Cyber Kill Chain (Capítulo~\ref{chap:incidente}): para cada fase, describir las motivaciones del atacante, las Tácticas y Técnicas MITRE ATT\&CK empleadas, los procedimientos concretos y los artefactos forenses donde se manifiestan.
+    \item Documentar el desarrollo ofensivo en detalle (Capítulo~\ref{chap:red-team}): explicar la construcción de cada \textit{payload}, las decisiones de diseño, el código fuente y los repositorios necesarios para la reproducción.
+    \item Proporcionar el conjunto completo de evidencias del incidente para que el analista pueda practicar la reconstrucción forense de forma independiente.
+    \item Facilitar la experimentación activa: al proporcionar todos los componentes ofensivos desarrollados desde cero con su código fuente, el analista puede inspeccionar el funcionamiento interno de cada técnica, crear sus propias variantes y profundizar en el desarrollo de \textit{malware} como vía para mejorar sus capacidades de detección y análisis.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth]{\includegraphics[width=1.3\textwidth]{figures/fig-dual-perspective.png}}
+    \caption{Perspectiva dual del incidente. El mismo escenario de ataque se documenta desde dos perspectivas complementarias: la reconstrucción forense estructurada por la Cyber Kill Chain y MITRE ATT\&CK (Capítulo~\ref{chap:incidente}), y el desarrollo técnico de cada componente ofensivo con su código fuente (Capítulo~\ref{chap:red-team}).}
+    \label{fig:dual-perspective}
+\end{figure}
+

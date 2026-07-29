@@ -1,0 +1,70 @@
+\chapter{Resultados, Conclusiones y Trabajo Futuro}
+\label{chap:resultados-conclusiones}
+
+En este capítulo se sintetizan los resultados derivados del desarrollo y ejecución del escenario didáctico de intrusión, se presentan las conclusiones alcanzadas respecto a los objetivos planteados y se proponen las líneas de trabajo futuro para continuar sofisticando el escenario ofensivo y su valor analítico.
+
+\section{Resultados Obtenidos}
+
+El desarrollo de este Trabajo Final de Máster ha culminado con la creación y validación de un escenario completo de ciberataque realista, reproducible y totalmente documentado, diseñado para el entrenamiento práctico en Análisis Forense y Respuesta ante Incidentes (\acrshort{dfir}).
+
+\subsection{Generación de Artefactos Forenses}
+
+A lo largo de la ejecución controlada de la cadena de intrusión (\textit{Cyber Kill Chain}), se ha generado un corpus completo de evidencias en el sistema víctima, abarcando todas las fases del ataque:
+
+\begin{itemize}
+    \item \textbf{Acceso Inicial y Explotación:} Logs de eventos de PowerShell (Event ID 4104) que registran el script de desofuscación e invocación del payload inicial, así como trazas en memoria derivadas del \textit{bypass} de \acrshort{amsi} mediante modificación en tiempo de ejecución de las estructuras del proceso.
+    
+    \item \textbf{Persistencia e Instalación:} Ficheros binarios y bibliotecas en disco asociados a la técnica de \acrshort{dll} Hijacking (\textit{DLL Proxying}) sobre la aplicación legítima Calibre (\texttt{netutils.dll}), entradas en el Registro de Windows y definiciones XML en la ruta del Programador de Tareas.
+    
+    \item \textbf{Comando y Control (\acrshort{c2}):} Artefactos en memoria RAM del proceso infectado correspondientes a la carga reflectiva del implante de Sliver (\acrshort{pic}), páginas de memoria asignadas con permisos de ejecución (\texttt{PAGE\_EXECUTE\_READWRITE}) no vinculadas a imágenes en disco (\textit{unbacked memory}), y capturas de tráfico de red cifrado mediante HTTPS.
+    
+    \item \textbf{Acciones sobre el Objetivo:} Registro en el MFT y USN Journal de la creación del fichero indicador de compromiso en el escritorio del usuario, simulando el impacto final de un ransomware sin comprometer la integridad del sistema.
+\end{itemize}
+
+\subsection{Validación de Detectabilidad y Trazabilidad}
+
+Se ha verificado experimentalmente que la totalidad de los artefactos generados son detectables y analizables utilizando herramientas forenses estándar de la industria (tales como KAPE, Volatility 3, EvtxECmd, PECmd y Wireshark). Se ha establecido una trazabilidad directa bidireccional entre las acciones ofensivas ejecutadas por el Red Team y los rastros digitales identificados por el Blue Team, confirmando la validez del laboratorio como recurso pedagógico.
+
+\section{Conclusiones}
+
+\subsection{Cumplimiento de Objetivos}
+
+Se han alcanzado con éxito los objetivos marcados al inicio del proyecto. Se ha construido un entorno didáctico que cierra la brecha entre la teoría y la práctica en la formación en ciberseguridad, proporcionando a los estudiantes e investigadores un incidente completo sobre el que ejercitar tanto la reconstrucción forense cronológica como la interpretación de las motivaciones del adversario.
+
+\subsection{Fundamentación en Ciencia de la Computación}
+
+Una de las conclusiones fundamentales derivadas de este trabajo es que el análisis defensivo avanzado y la detección de amenazas no pueden abordarse desde una perspectiva superficial basada en meras firmas estáticas. Para comprender verdaderamente cómo se comporta un malware moderno y cómo detectarlo, es imprescindible dominar la ciencia de computadores y el funcionamiento interno a bajo nivel de los sistemas operativos:
+
+\begin{itemize}
+    \item \textbf{Gestión de Memoria Virtual y Procesos:} Comprender el espacio de direcciones virtuales, el aislamiento entre \textit{User Mode} (Ring 3) y \textit{Kernel Mode} (Ring 0), las estructuras \acrshort{peb}, y cómo las funciones de la Win32 API (\texttt{VirtualAlloc}, \texttt{WriteProcessMemory}, \texttt{CreateRemoteThread}) interactúan con la tabla de páginas del procesador.
+    
+    \item \textbf{Estructura del Formato PE y Carga Dinámica:} El análisis de técnicas como \textit{DLL Proxying} o \textit{Reflective DLL Injection} requiere una comprensión rigurosa de las secciones del formato \acrshort{pe}, la Import Address Table (\acrshort{iat}), la Export Address Table (EAT) y el proceso de relocalización de direcciones en memoria.
+\end{itemize}
+
+Este trabajo demuestra que el entrenamiento forense fundamentado en la arquitectura interna de la computadora transforma la investigación de un proceso reactivo de búsqueda de indicadores a una comprensión profunda de las leyes físicas y lógicas del sistema operativo.
+
+\section{Trabajo Futuro}
+
+Sobre la base establecida en esta memoria, el escenario puede continuar evolucionando mediante la inclusión de técnicas ofensivas progresivamente más complejas, elevando el nivel técnico requerido para su análisis y detección. Es importante señalar que varias de las técnicas propuestas como trabajo futuro ya se encuentran analizadas y documentadas en el Capítulo~\ref{chap:red-team}, pero no han sido incorporadas a la ejecución final del ataque por limitaciones temporales del proyecto. Su integración en futuras versiones del escenario es una extensión natural del trabajo realizado.
+
+\subsection{Integración de Syscalls Directas e Indirectas para Evasión de EDR}
+
+En la versión actual del ataque, todas las llamadas al sistema se canalizan a través de la Win32 API y de la Native API (\texttt{ntdll.dll}). Sin embargo, en el Capítulo~\ref{chap:red-team} (Sección~\ref{sec:syscalls}) ya se analizan en detalle las técnicas de \textit{Direct Syscalls} e \textit{Indirect Syscalls}, incluyendo los distintos niveles de interacción con el sistema operativo y su impacto en la evasión de soluciones \acrshort{edr}. Como trabajo futuro, se contempla la integración de estas técnicas en los \textit{payloads} del ataque:
+\begin{itemize}
+    \item \textbf{Direct Syscalls:} Carga manual del \acrshort{ssn} e invocación directa de la instrucción \texttt{syscall} en ensamblador x64, evitando pasar por las funciones exportadas de \texttt{ntdll.dll} y, con ello, los \textit{hooks} de monitorización que las soluciones \acrshort{edr} colocan sobre ellas.
+    \item \textbf{Indirect Syscalls:} Ejecución de la instrucción \texttt{syscall} dentro del espacio legítimo de \texttt{ntdll.dll} para eludir adicionalmente los controles de origen y telemetría de \acrshort{etw}/\acrshort{etw}-TI, que detectan cuando una \texttt{syscall} se ejecuta desde fuera de \texttt{ntdll.dll}.
+\end{itemize}
+La incorporación de estas técnicas al escenario generaría un nuevo conjunto de artefactos forenses que enseñaría a los analistas a investigar ataques que evaden los \textit{hooks} en espacio de usuario, obligándoles a recurrir a técnicas de análisis de memoria más avanzadas.
+
+\subsection{Integración de Técnicas de Post-Explotación Avanzadas}
+
+El Capítulo~\ref{chap:red-team} (Sección~\ref{sec:acciones-finales}) documenta tres mecanismos para ejecutar código adicional desde el implante en memoria: \textit{Beacon Object Files} (\acrshort{bof}/\acrshort{coff}), \textit{Shared Library Side Loading} y \textit{assemblies} .NET. En la versión actual del ataque, la fase de acciones sobre el objetivo se limita a la generación de un indicador de compromiso controlado. Como trabajo futuro, se propone ampliar esta fase integrando los mecanismos ya documentados en escenarios de post-explotación más completos:
+\begin{itemize}
+    \item \textbf{\acrshort{bof}/\acrshort{coff}:} Carga y ejecución de objetos compilados no vinculados directamente en memoria, permitiendo operaciones sigilosas sin crear ejecutables completos. Su integración en el ataque generaría artefactos específicos en memoria que el analista debería identificar y extraer.
+    \item \textbf{Assemblies .NET:} Ampliación de las acciones finales mediante \textit{assemblies} inyectados en memoria que ejecuten operaciones más representativas de un ataque real, como exfiltración de datos o cifrado de archivos. La anomalía de la carga del \acrshort{clr} en procesos no nativos de .NET constituye un indicador forense que el analista debe aprender a detectar.
+\end{itemize}
+La integración de estas técnicas enriquecería tanto el repertorio ofensivo del escenario como el conjunto de artefactos forenses disponibles para el entrenamiento, manteniendo la filosofía del trabajo de experimentación directa con cada componente.
+
+\subsection{Ampliación de Fases de Post-Explotación en Active Directory}
+
+Finalmente, se propone ampliar la fase de post-explotación integrando vectores de movimiento lateral y escalada de privilegios dentro del dominio Active Directory del laboratorio (GOAD-Light), incluyendo técnicas como \textit{Kerberoasting}, \textit{Pass-the-Hash}/\textit{Pass-the-Ticket} y manipulación de listas de control de acceso (ACLs). Esto permitirá proporcionar un ejercicio completo de intrusión a nivel corporativo.

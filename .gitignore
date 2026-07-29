@@ -1,0 +1,13 @@
+
+
+# Latex
+main*
+!main.tex 
+
+ods_etsinf_latex/latex/ods_etsinf_anexo*
+!ods_etsinf_latex/latex/ods_etsinf_anexo.tex
+
+
+# VS Code
+.vscode/settings.json
+.claude
