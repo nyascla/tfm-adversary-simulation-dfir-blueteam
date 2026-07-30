@@ -1,7 +1,40 @@
-\chapter{Resultados, Conclusiones y Trabajo Futuro}
+\chapter{Conclusiones, Resultados y Trabajo Futuro}
 \label{chap:resultados-conclusiones}
 
 En este capítulo se sintetizan los resultados derivados del desarrollo y ejecución del escenario didáctico de intrusión, se presentan las conclusiones alcanzadas respecto a los objetivos planteados y se proponen las líneas de trabajo futuro para continuar sofisticando el escenario ofensivo y su valor analítico.
+
+\section{Conclusiones}
+
+\subsection{Cumplimiento de Objetivos}
+
+El problema que motivó este trabajo era concreto: los recursos formativos en ciberseguridad presentan técnicas ofensivas de forma aislada y artefactos forenses descontextualizados, sin dar acceso al proceso ofensivo que los originó, lo que impide al analista comprender la lógica encadenada de una intrusión real.
+
+\paragraph{O1 — Escenario de intrusión completo a lo largo de la Cyber Kill Chain.}
+Se ejecutó la intrusión completa en dos etapas sobre una única estación Windows~11 con Defender y AMSI habilitados: Stage~1, con acceso inicial mediante BadUSB y ejecución de un shellcode de reverse shell en ensamblador x86; y Stage~2, con inyección del implante de Sliver~C2 en memoria mediante DLL Hijacking weaponizado (Side Loading + Proxying + Reflective Loading) y establecimiento de persistencia mediante tareas programadas con LOLBins. El laboratorio incluyó Sysmon para telemetría de endpoint y Suricata para monitorización de red, cubriendo así las siete fases de la Cyber Kill Chain con acciones ejecutadas y documentadas. La limitación principal del escenario es que el entorno de laboratorio disponía de un dominio Active Directory (GOAD-Light), pero las técnicas de explotación de AD ---movimiento lateral, ataques Kerberos, abuso de ACLs--- no se ejecutaron: la intrusión se desarrolló íntegramente sobre la estación comprometida. La extensión del escenario al dominio AD constituye la línea de trabajo futuro más natural a partir de la base establecida.
+
+\paragraph{O2 — Desarrollo manual de todos los \textit{payloads} y técnicas de inyección.}
+Se implementaron íntegramente desde cero: el shellcode de reverse shell en ensamblador x86 (PIC, runtime linking vía PEB.Ldr, cumplimiento de la ABI); el bypass de AMSI mediante memory patching por reflexión; la cadena completa de DLL Hijacking (Side Loading, Proxying y Reflective Loading); la infraestructura C2 de Sliver con comunicaciones HTTPS; la persistencia con LOLBins; y el assembly .NET de post-explotación. El código fuente íntegro de cada componente se publica con la justificación de cada decisión de diseño. Dos pruebas no realizadas limitan el alcance de este objetivo: las técnicas de Direct Syscalls e Indirect Syscalls se analizan en detalle en la Sección~\ref{sec:syscalls} y constituyen la extensión técnica más natural del trabajo, pero no se integraron en los payloads ejecutados en el ataque final; asimismo, los payloads se validaron únicamente contra Windows Defender con AMSI y no contra soluciones EDR comerciales (CrowdStrike, SentinelOne, Microsoft Defender for Endpoint), por lo que los resultados de evasión frente a esas plataformas no pueden garantizarse.
+
+\paragraph{O3 — Generación de artefactos forenses con trazabilidad completa hacia MITRE ATT\&CK.}
+Se recopiló el conjunto completo de evidencias del sistema comprometido: volcado de memoria RAM, logs de eventos de Windows (PowerShell Event~ID~4104, Sysmon, TaskScheduler, Security), artefactos del sistema de archivos (\$MFT, Prefetch, Amcache) y capturas de tráfico de red (Suricata). Todos los artefactos se validaron como analizables con herramientas forenses estándar de la industria (KAPE, Volatility~3, EvtxECmd, PECmd, Wireshark) y se estableció la trazabilidad bidireccional con MITRE ATT\&CK para cada acción ejecutada. La limitación reside en la cobertura: el análisis se realizó con versiones concretas de las herramientas y sobre los artefactos generados en el laboratorio. Algunas evidencias en memoria ---en particular las trazas del bypass de AMSI--- requieren plugins avanzados de Volatility que pueden no estar disponibles en todos los entornos forenses, y la validación no se extendió a otras plataformas de análisis alternativas.
+
+\paragraph{O4 — Documentación dual del ataque como recurso formativo autónomo.}
+El incidente se documenta en dos perspectivas complementarias que el analista puede recorrer de forma independiente: el Capítulo~\ref{chap:incidente} expone el ataque fase a fase desde la óptica defensiva, identificando para cada acción las técnicas MITRE ATT\&CK, los procedimientos concretos y los artefactos donde se manifiestan; el Capítulo~\ref{chap:red-team} expone la construcción de cada payload con las decisiones de diseño y el código fuente necesario para reproducirlo. Todo el código se publica en repositorios públicos con documentación técnica. La limitación es que la efectividad pedagógica del recurso no ha sido validada empíricamente con una cohorte de analistas reales: el valor formativo se sostiene en el diseño y en la premisa que lo fundamenta, pero no en resultados medidos.
+
+\medskip
+\noindent Las tres limitaciones transversales más relevantes del trabajo son: la ausencia de las syscalls directas e indirectas en el ataque ejecutado (documentadas pero no desplegadas), la falta de validación frente a EDR comerciales, y la restricción de la intrusión a una única máquina sin explotación del dominio Active Directory. Estas limitaciones delimitan con precisión el punto de partida para las líneas de trabajo futuro descritas en la Sección~\ref{sec:trabajo-futuro}.
+
+\subsection{Fundamentación en Ciencia de la Computación}
+
+Una de las conclusiones fundamentales derivadas de este trabajo es que el análisis defensivo avanzado y la detección de amenazas no pueden abordarse desde una perspectiva superficial basada en meras firmas estáticas. Para comprender verdaderamente cómo se comporta un malware moderno y cómo detectarlo, es imprescindible dominar la ciencia de computadores y el funcionamiento interno a bajo nivel de los sistemas operativos:
+
+\begin{itemize}
+    \item \textbf{Gestión de Memoria Virtual y Procesos:} Comprender el espacio de direcciones virtuales, el aislamiento entre \textit{User Mode} (Ring 3) y \textit{Kernel Mode} (Ring 0), las estructuras \acrshort{peb}, y cómo las funciones de la Win32 API (\texttt{VirtualAlloc}, \texttt{WriteProcessMemory}, \texttt{CreateRemoteThread}) interactúan con la tabla de páginas del procesador.
+    
+    \item \textbf{Estructura del Formato PE y Carga Dinámica:} El análisis de técnicas como \textit{DLL Proxying} o \textit{Reflective DLL Injection} requiere una comprensión rigurosa de las secciones del formato \acrshort{pe}, la Import Address Table (\acrshort{iat}), la Export Address Table (EAT) y el proceso de relocalización de direcciones en memoria.
+\end{itemize}
+
+Este trabajo demuestra que el entrenamiento forense fundamentado en la arquitectura interna de la computadora transforma la investigación de un proceso reactivo de búsqueda de indicadores a una comprensión profunda de las leyes físicas y lógicas del sistema operativo.
 
 \section{Resultados Obtenidos}
 
@@ -23,25 +56,7 @@ A lo largo de la ejecución controlada de la cadena de intrusión (\textit{Cyber
 
 \subsection{Validación de Detectabilidad y Trazabilidad}
 
-Se ha verificado experimentalmente que la totalidad de los artefactos generados son detectables y analizables utilizando herramientas forenses estándar de la industria (tales como KAPE, Volatility 3, EvtxECmd, PECmd y Wireshark). Se ha establecido una trazabilidad directa bidireccional entre las acciones ofensivas ejecutadas por el Red Team y los rastros digitales identificados por el Blue Team, confirmando la validez del laboratorio como recurso pedagógico.
-
-\section{Conclusiones}
-
-\subsection{Cumplimiento de Objetivos}
-
-Se han alcanzado con éxito los objetivos marcados al inicio del proyecto. Se ha construido un entorno didáctico que cierra la brecha entre la teoría y la práctica en la formación en ciberseguridad, proporcionando a los estudiantes e investigadores un incidente completo sobre el que ejercitar tanto la reconstrucción forense cronológica como la interpretación de las motivaciones del adversario.
-
-\subsection{Fundamentación en Ciencia de la Computación}
-
-Una de las conclusiones fundamentales derivadas de este trabajo es que el análisis defensivo avanzado y la detección de amenazas no pueden abordarse desde una perspectiva superficial basada en meras firmas estáticas. Para comprender verdaderamente cómo se comporta un malware moderno y cómo detectarlo, es imprescindible dominar la ciencia de computadores y el funcionamiento interno a bajo nivel de los sistemas operativos:
-
-\begin{itemize}
-    \item \textbf{Gestión de Memoria Virtual y Procesos:} Comprender el espacio de direcciones virtuales, el aislamiento entre \textit{User Mode} (Ring 3) y \textit{Kernel Mode} (Ring 0), las estructuras \acrshort{peb}, y cómo las funciones de la Win32 API (\texttt{VirtualAlloc}, \texttt{WriteProcessMemory}, \texttt{CreateRemoteThread}) interactúan con la tabla de páginas del procesador.
-    
-    \item \textbf{Estructura del Formato PE y Carga Dinámica:} El análisis de técnicas como \textit{DLL Proxying} o \textit{Reflective DLL Injection} requiere una comprensión rigurosa de las secciones del formato \acrshort{pe}, la Import Address Table (\acrshort{iat}), la Export Address Table (EAT) y el proceso de relocalización de direcciones en memoria.
-\end{itemize}
-
-Este trabajo demuestra que el entrenamiento forense fundamentado en la arquitectura interna de la computadora transforma la investigación de un proceso reactivo de búsqueda de indicadores a una comprensión profunda de las leyes físicas y lógicas del sistema operativo.
+Se ha verificado experimentalmente que la totalidad de los artefactos generados son detectables y analizables utilizando herramientas forenses estándar de la industria (tales como Volatility 3, EvtxECmd, PECmd y Wireshark). Se ha establecido una trazabilidad directa bidireccional entre las acciones ofensivas ejecutadas por el Red Team y los rastros digitales identificados por el Blue Team, confirmando la validez del laboratorio como recurso pedagógico.
 
 \section{Trabajo Futuro}
 

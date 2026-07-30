@@ -1,8 +1,8 @@
 \subsection{User Mode y Kernel Mode}
 
-El espacio de ejecución en Windows se divide en dos niveles principales: \textbf{User Mode} y \textbf{Kernel Mode}. Cada uno tiene responsabilidades y privilegios distintos.  
+El espacio de ejecución en Windows se divide en dos niveles principales: \textbf{User Mode} y \textbf{Kernel Mode}. Esta separación es directamente relevante para las técnicas de evasión de \acrshort{edr} descritas en el Capítulo~\ref{chap:red-team}: los \acrshort{edr} instrumentan funciones de \texttt{ntdll.dll} ---la capa de User Mode más próxima al kernel--- colocando \textit{hooks} que interceptan las llamadas sospechosas antes de que lleguen al sistema operativo. Las técnicas de \textit{Direct Syscalls} e \textit{Indirect Syscalls} buscan precisamente eludir esos \textit{hooks}, invocando las syscalls directamente mediante su número de servicio (SSN) sin pasar por el código vigilado de \texttt{ntdll.dll}.
 
-En este ejemplo se muestran todas las llamadas que realiza una aplicación para que una función pase de User Mode a Kernel Mode, es decir, el flujo completo desde las librerías de alto nivel hasta la ejecución de operaciones críticas en el núcleo del sistema.
+La figura siguiente muestra el flujo completo de llamadas desde User Mode hasta Kernel Mode, ilustrando los puntos de la cadena donde los \acrshort{edr} intervienen y los que las técnicas de evasión intentan esquivar:
 
 \begin{enumerate}
     \item \textbf{User Mode (U) – Aplicaciones y librerías de alto nivel}
@@ -20,13 +20,12 @@ En este ejemplo se muestran todas las llamadas que realiza una aplicación para 
     \end{itemize}
 \end{enumerate}
 
-El flujo típico de ejecución comienza en User Mode, con la aplicación y librerías de alto nivel, y termina en Kernel Mode, donde se realizan operaciones críticas sobre el sistema y el hardware, como la escritura en disco con privilegios elevados.
-Este ejemplo ilustra cómo cada llamada permite que una función pase de User Mode a Kernel Mode, siguiendo la cadena completa de llamadas hasta el núcleo del sistema.
+Cada \textit{hook} de \acrshort{edr} se inserta precisamente en los \textit{stubs} de \texttt{ntdll.dll} (capa U9 de la figura), el último eslabón de User Mode antes de la transición al kernel. Las técnicas de \textit{Direct} e \textit{Indirect Syscalls} operan saltándose ese eslabón: invocan la instrucción \texttt{syscall} directamente o redirigen la ejecución a un \textit{stub} no vigilado, evitando que el \acrshort{edr} intercepte la llamada.
 
 
-\begin{center}
-    \includegraphics[width=0.95\textwidth]{figures/fig-syscall-path.png}
-    
-    \vspace{0.3cm}
-    \small{Figura: Captura de la herramienta \textit{Process Monitor (ProMon)} de Sysinternals mostrando el flujo de llamadas de User Mode a Kernel Mode.}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig-syscall-path.png}
+    \caption{Captura de la herramienta \textit{Process Monitor (ProMon)} de Sysinternals mostrando el flujo de llamadas de User Mode a Kernel Mode.}
+    \label{fig:syscall-path}
+\end{figure}

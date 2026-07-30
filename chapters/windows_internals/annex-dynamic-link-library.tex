@@ -36,6 +36,7 @@ El sistema operativo busca las \acrshort{dll} en el siguiente orden:
     \item Directorios listados en la variable de entorno \texttt{PATH} del usuario
 \end{enumerate}
 
+Este orden de búsqueda es el mecanismo que fundamenta la técnica de \textit{DLL Hijacking} mediante \textit{Side Loading} empleada en este trabajo: al colocar la \acrshort{dll} maliciosa en el mismo directorio que la aplicación legítima (posición~1 del orden de búsqueda), el sistema la carga antes que la \acrshort{dll} original ubicada en \texttt{System32}, sin requerir privilegios elevados ni modificaciones en el registro del sistema.
 
 Este mecanismo permite que un proceso utilice código externo sin incorporarlo de forma estática en su binario, favoreciendo la modularidad y la eficiencia en el uso de memoria.
 

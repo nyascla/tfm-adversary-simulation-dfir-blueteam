@@ -2,7 +2,33 @@
 
 \label{chap:red-team}
 
-En esta sección se presentan todos los detalles relacionados con el desarrollo técnico del ataque, incluyendo la justificación de las decisiones adoptadas y las referencias a los repositorios necesarios para comprender y reproducir las técnicas empleadas.
+En este capítulo se presentan los detalles del desarrollo técnico del ataque: la justificación de cada decisión de diseño, el código fuente de cada componente y las referencias necesarias para reproducir y estudiar las técnicas empleadas.
+
+No todas las técnicas descritas se integraron en el escenario ejecutado. La Tabla~\ref{tab:tecnicas-estado} distingue las técnicas \textbf{implementadas y ejecutadas} ---cuyos artefactos forenses son analizables en el Capítulo~\ref{chap:incidente}--- de las técnicas \textbf{documentadas como referencia técnica}, que se analizan aquí por su relevancia pero no formaron parte del ataque final y constituyen líneas de trabajo futuro.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{0.72\textwidth}l}
+\toprule
+\textbf{Técnica} & \textbf{Estado} \\
+\midrule
+Acceso inicial mediante BadUSB & Ejecutado \\
+Bypass de AMSI (\textit{memory patching} vía reflexión) & Ejecutado \\
+Shellcode de reverse shell en ensamblador x86 & Ejecutado \\
+DLL Hijacking weaponizado (Side Loading + Proxying + Reflective Loading) & Ejecutado \\
+Infraestructura C2 con Sliver (HTTPS) & Ejecutado \\
+Persistencia mediante tareas programadas (LOLBins) & Ejecutado \\
+Assembly .NET como PoC de acciones finales & Ejecutado \\
+\midrule
+Direct Syscalls e Indirect Syscalls & Trabajo futuro \\
+BOF/COFF & Trabajo futuro \\
+\textit{Shared Library Side Loading} (post-explotación) & Trabajo futuro \\
+Explotación de Active Directory / movimiento lateral & Trabajo futuro \\
+\bottomrule
+\end{tabular}
+\caption{Técnicas implementadas y ejecutadas en el escenario vs.\ técnicas documentadas como trabajo futuro.}
+\label{tab:tecnicas-estado}
+\end{table}
 
 \section{Acceso Inicial: Justificación del Uso de BadUSB}
 \label{sec:bad-usb}
@@ -65,20 +91,7 @@ Una vez obtenida la base de un módulo concreto, el siguiente paso es analizar s
 
 Iterando esta tabla hasta encontrar la función deseada, el shellcode puede reconstruir la dirección exacta y, a partir de ese momento, invocar la API igual que lo haría un binario convencional.
 
-Este mecanismo resuelve completamente la problemática del \textit{runtime linking} dentro de un entorno sin información previa como es el shellcode. Para este proyecto se han utilizado implementaciones propias en ensamblador tanto para la obtención del \textit{module base address} a través del \acrshort{peb}, como para la resolución dinámica de funciones exportadas. Dichas implementaciones pueden consultarse en los siguientes repositorios:
-
-\begin{itemize}
-    \item Implementación de \texttt{GetModuleHandle}-like:
-    \begin{itemize}
-        \item x64: \cite{x64_get_module}
-        \item x86: \cite{x86_get_module}
-    \end{itemize}
-    \item Implementación de \texttt{GetProcAddress}-like:
-    \begin{itemize}
-        \item x64: \cite{x64_get_proc}
-        \item x86: \cite{x86_get_proc}
-    \end{itemize}
-\end{itemize}
+Este mecanismo resuelve completamente la problemática del \textit{runtime linking} dentro de un entorno sin información previa como es el shellcode. Para este proyecto se han utilizado implementaciones propias en ensamblador tanto para la obtención del \textit{module base address} a través del \acrshort{peb}, como para la resolución dinámica de funciones exportadas. La implementación \texttt{GetModuleHandle}-like recorre el campo \texttt{InLoadOrderModuleList} del \acrshort{peb} para localizar el módulo cargado por nombre sin invocar ninguna API del sistema \cite{x64_get_module, x86_get_module}; la implementación \texttt{GetProcAddress}-like itera la Export Address Table del módulo ya localizado para resolver la dirección de función por nombre en tiempo de ejecución \cite{x64_get_proc, x86_get_proc}. Ambas variantes ---x86 y x64--- se han desarrollado íntegramente en ensamblador y están disponibles en el repositorio público del proyecto.
 
 \subsubsection{Hashing de nombres de funciones}
 
@@ -86,12 +99,7 @@ Como medida de evasión y anti-análisis, es conveniente evitar incluir cadenas 
 
 En este proyecto se ha implementado un sistema de hashing sencillo basado en rotaciones y operaciones XOR. Con este mecanismo, el shellcode almacena únicamente los valores hash, lo que dificulta la identificación directa de las APIs utilizadas. Durante la ejecución, las funciones exportadas del módulo correspondiente se recorren una a una, calculando su hash y comparándolo con el valor objetivo.
 
-Las implementaciones en ensamblador utilizadas son las siguientes:
-
-\begin{itemize}
-    \item Hashing x64: \cite{x64_hash}
-    \item Hashing x86: \cite{x86_hash}
-\end{itemize}
+Las implementaciones en ensamblador utilizadas se encuentran disponibles para las dos arquitecturas objetivo: la variante x64 \cite{x64_hash} y la variante x86 \cite{x86_hash}.
 
 \subsection{ABI en x86 y x64}
 
@@ -114,10 +122,7 @@ A continuación se muestran ejemplos de payloads desarrollados para este proyect
 \paragraph{MessageBox payload}  
 Un payload sencillo cuyo objetivo es mostrar un \textit{message box}. Se ha utilizado para validar las rutinas de inyección de código y comprobar la correcta resolución de funciones mediante \textit{runtime linking}.
 
-\begin{itemize}
-    \item x64: \cite{github-messagebox-x64}
-    \item x86: \cite{github-messagebox-x86}
-\end{itemize}
+El código fuente está disponible en el repositorio público del proyecto en sus variantes x64 \cite{github-messagebox-x64} y x86 \cite{github-messagebox-x86}.
 
 \paragraph{Reverse Shell payload}
 Este es el \textbf{payload utilizado en la versión final del ataque} descrito en este trabajo. Se trata de la reverse shell empleada durante toda la ejecución práctica del ejercicio Red Team.
@@ -441,19 +446,32 @@ La arquitectura se organiza en tres componentes diferenciados:
 \section{Acciones finales} \label{sec:acciones-finales}
 \label{sec:ejecutar-desde-implante}
 
-Una vez que el implante obtiene ejecución en el proceso comprometido, el atacante puede llevar a cabo distintas acciones finales para ejecutar código adicional en memoria. Estas técnicas permiten cargar nuevo payload sin necesidad de escribir artefactos en disco, manteniendo un perfil sigiloso. Entre las opciones más comunes se encuentran:
+Una vez que el implante obtiene ejecución en el proceso comprometido, el atacante puede llevar a cabo distintas acciones finales para ejecutar código adicional en memoria. En este trabajo, la única técnica de acción final \textbf{ejecutada} fue el assembly .NET descrito en la Sección~\ref{subsec:net-assembly}: una prueba de concepto que deposita un fichero en el escritorio del usuario como indicador de compromiso controlado. Las otras dos opciones ---BOF/COFF y \textit{Shared Library Side Loading}--- se documentan como referencia técnica pero \textbf{no se implementaron} en el escenario.
 
 \subsection{BOF y COFF}
-Los \textit{Beacon Object Files} (\acrshort{bof}) y los \textit{Common Object File Format} (\acrshort{coff}) son archivos \texttt{.obj} generados por el compilador de C pero no vinculados (\textit{unlinked}).  
-Estos objetos pueden ser cargados directamente en memoria por el implante, permitiendo ejecutar código nativo sin necesidad de crear un ejecutable completo.  
+
+\noindent\textbf{Estado en este trabajo:} técnica no ejecutada; documentada como referencia y línea de trabajo futuro.
+
+\medskip
+Los \textit{Beacon Object Files} (\acrshort{bof}) y los \textit{Common Object File Format} (\acrshort{coff}) son archivos \texttt{.obj} generados por el compilador de C pero no vinculados (\textit{unlinked}).
+Estos objetos pueden ser cargados directamente en memoria por el implante, permitiendo ejecutar código nativo sin necesidad de crear un ejecutable completo.
 Su formato compacto y la ausencia de dependencias externas los hace ideales para operaciones sigilosas en memoria.
 
 \subsection{Shared Library Side Loading}
-El implante puede cargar bibliotecas dinámicas de forma reflexiva, sin utilizar las funciones estándar del sistema operativo.  
-Este método, similar al empleado en el \textit{stage 2} del ataque, permite mapear la \acrshort{dll} directamente en memoria, resolver sus símbolos manualmente y ejecutar su código sin registrarla en el cargador de Windows.  
+
+\noindent\textbf{Estado en este trabajo:} técnica no ejecutada; documentada como referencia y línea de trabajo futuro.
+
+\medskip
+El implante puede cargar bibliotecas dinámicas de forma reflexiva, sin utilizar las funciones estándar del sistema operativo.
+Este método, similar al empleado en el \textit{stage 2} del ataque, permite mapear la \acrshort{dll} directamente en memoria, resolver sus símbolos manualmente y ejecutar su código sin registrarla en el cargador de Windows.
 El \textit{side loading} facilita también la suplantación de \acrshort{dll}s legítimas para redirigir el flujo de ejecución hacia código malicioso.
 
 \subsection{Assemblies .NET}
+\label{subsec:net-assembly}
+
+\noindent\textbf{Estado en este trabajo:} técnica ejecutada como prueba de concepto. El assembly carga el CLR dentro del proceso del implante y deposita un fichero en el escritorio del usuario, simulando el impacto final del ataque sin comprometer la integridad del sistema de laboratorio.
+
+\medskip
 
 En el contexto de nuestro proyecto, los \textit{assemblies} de \texttt{.NET} constituyen el mecanismo elegido para cargar y ejecutar código adicional dentro del propio implante. Windows inicializa una serie de procesos y servicios críticos para gestionar el sistema operativo, entre ellos el \textit{Common Language Runtime (\acrshort{clr})} en entornos donde se utilizan aplicaciones \texttt{.NET}. Aprovechar este componente nos permite inyectar y ejecutar código gestionado de forma sigilosa y flexible.
 

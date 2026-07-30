@@ -1,14 +1,10 @@
 \subsection{Procesos Windows}
 
-Tras comprender el modelo de memoria virtual, el siguiente paso es analizar cómo se organiza la ejecución de las aplicaciones sobre ese espacio de direcciones. En Windows, esta organización se materializa en la abstracción de \textbf{proceso}, que actúa como la unidad básica de ejecución y como contenedor de todos los recursos asociados a un programa en ejecución.
-
-La relación con la memoria virtual es directa: cada proceso dispone de su propio espacio de direcciones aislado, definido por el sistema operativo mediante mecanismos de paginación y control de permisos. Este aislamiento no solo protege la memoria entre procesos, sino que también condiciona cómo se estructuran y gestionan los recursos de ejecución.
+En Windows, la ejecución de las aplicaciones se organiza en torno a la abstracción de \textbf{proceso}, que actúa como la unidad básica de ejecución y como contenedor de todos los recursos asociados a un programa en ejecución. Cada proceso dispone de su propio espacio de direcciones aislado: un proceso no puede leer ni modificar directamente la memoria de otro, lo que obliga al atacante a utilizar primitivas del sistema operativo ---\texttt{VirtualAllocEx}, \texttt{WriteProcessMemory}, \texttt{CreateRemoteThread}--- para inyectar y ejecutar código en un proceso ajeno.
 
 Un proceso en Windows no ejecuta instrucciones por sí mismo, sino que proporciona el contexto necesario para que uno o varios hilos puedan hacerlo. Este contexto incluye, entre otros elementos, el espacio de direcciones virtual, los recursos del sistema asignados y la información necesaria para coordinar la ejecución.
 
-En este apartado se describen los componentes principales de un proceso en Windows, con el objetivo de entender cómo se materializa la abstracción introducida por la memoria virtual en la ejecución real de las aplicaciones y cómo esta estructura es fundamental tanto para el funcionamiento del sistema como para el análisis de comportamiento en escenarios de seguridad.
-
-A continuación se describen los principales componentes internos de un proceso en Windows, tanto desde la perspectiva del kernel como del espacio de usuario, con el objetivo de entender cómo se materializa esta abstracción en la arquitectura del sistema operativo.
+En este trabajo, las estructuras internas del proceso son relevantes desde dos perspectivas: la ofensiva, porque el \textit{shellcode} necesita localizar el \acrshort{peb} del proceso en ejecución para resolver dinámicamente las funciones de la WinAPI sin importarlas explícitamente; y la defensiva, porque herramientas de análisis forense como Volatility~3 utilizan las estructuras \texttt{EPROCESS} del kernel para enumerar los procesos activos en el volcado de memoria RAM e identificar módulos inyectados. A continuación se describen los componentes principales:
 
 \begin{itemize}
     \item \textbf{EPROCESS:}  
@@ -28,30 +24,15 @@ A continuación se describen los principales componentes internos de un proceso 
 \end{itemize}
 
 
-\subsection{Creación de un proceso (Kernel)}
+\subsubsection{Creación de un proceso (Kernel)}
 
-La creación de un proceso en Windows es un procedimiento complejo que se realiza íntegramente a nivel del kernel y sigue una secuencia bien definida de inicialización y configuración de estructuras internas. En este proceso se establecen todos los elementos necesarios para que el sistema operativo pueda gestionar su ejecución, incluyendo su espacio de direcciones virtual, sus estructuras de control y los recursos asociados.
+La creación de un proceso en Windows sigue una secuencia bien definida de inicialización de estructuras internas que es relevante para este trabajo por dos razones concretas. Primera: el hecho de que \texttt{ntdll.dll} sea el primer módulo cargado en el espacio de direcciones, y de que el \acrshort{peb} esté disponible desde el inicio de la ejecución, es lo que hace viable la técnica de \textit{runtime linking} mediante el recorrido del \texttt{PEB.Ldr} implementada en el shellcode del Capítulo~\ref{chap:red-team}. Segunda: la existencia del \texttt{TEB} por hilo permite al shellcode acceder al \acrshort{peb} directamente desde el registro \texttt{gs:[0x60]} (x64) o \texttt{fs:[0x30]} (x86), sin realizar ninguna llamada a la API que pueda ser interceptada por un \acrshort{edr}.
 
-Para una explicación detallada y rigurosa de este mecanismo, se recomienda la exposición de Duncan Ogilvie, donde se describe de forma clara y precisa el flujo interno mediante el cual Windows inicializa y pone en ejecución un nuevo proceso \cite{ogilvie_windows_internals_crash_course}.
+Para una explicación detallada y rigurosa de este mecanismo, se recomienda la exposición de Duncan Ogilvie \cite{ogilvie_windows_internals_crash_course}.
 
 \subsubsection*{(1) Inicialización del espacio de direcciones}
 
 \begin{itemize}[leftmargin=1.5cm]
-
-    \item \textbf{Modelo en Linux vs.\ Windows:}  
-    En Linux, los procesos se crean mediante \texttt{fork()}.  
-    En Windows el kernel crea un proceso completamente nuevo, partiendo de un espacio de direcciones vacío que debe ser configurado desde el inicio.
-
-    \item \textbf{Mapeo de \texttt{KUSER\_SHARED\_DATA}:}  
-    Una de las primeras acciones del kernel es mapear en el nuevo espacio de direcciones una página especial de 4\,KB llamada \texttt{KUSER\_SHARED\_DATA}.  
-    Esta página está presente simultáneamente en \textit{user mode} y \textit{kernel mode} y permite compartir información sin necesidad de realizar una llamada al sistema.  
-    Contiene datos como:
-    \begin{itemize}
-        \item El reloj del sistema,
-        \item Información de versión y arquitectura,
-        \item Rutas internas del sistema operativo,
-        \item Indicadores de configuración global.
-    \end{itemize}
 
     \item \textbf{Mapeo inicial del ejecutable:}  
     Antes de cargar \texttt{ntdll.dll}, el kernel reserva el espacio de direcciones del proceso y mapea únicamente la sección de código principal (\texttt{.text}) del ejecutable en memoria.  
@@ -101,7 +82,7 @@ Para una explicación detallada y rigurosa de este mecanismo, se recomienda la e
 \end{itemize}
 
 
-\subsection{Process Environment Block (PEB)}
+\subsubsection{Process Environment Block (PEB)}
 
 El \textbf{Process Environment Block (\acrshort{peb})} es una estructura interna de Windows que almacena información esencial sobre un proceso en ejecución. Aunque Microsoft no publica una definición oficial completa de esta estructura, su diseño es conocido gracias al análisis inverso y puede variar ligeramente entre versiones del sistema operativo. El \acrshort{peb} reside en \textit{user mode} y es único para cada proceso.
 
@@ -136,7 +117,7 @@ Implementaciones prácticas de esta técnica en ensamblador, desarrolladas para 
     \item Versión x86: \cite{nyascla_get_module_handle_x86}
 \end{itemize}
 
-\subsection{Secciones de un proceso}
+\subsubsection{Secciones de un proceso}
 
 El espacio de direcciones de un proceso en memoria se organiza en varias secciones, que se enumeran de las direcciones más altas a las más bajas:
 
@@ -161,60 +142,41 @@ El espacio de direcciones de un proceso en memoria se organiza en varias seccion
     Contienen variables globales y estáticas.  
     La sección \textbf{BSS} guarda variables no inicializadas, mientras que \textbf{Data} almacena variables inicializadas.
 
-    \item[\textbf{Text (RX)}]  
-    Contiene el código ejecutable del programa, cargado desde el binario en disco.  
+    \item[\textbf{Text (RX)}]
+    Contiene el código ejecutable del programa, cargado desde el binario en disco.
     Generalmente es de solo lectura y ejecución.
 
 \end{description}
+
+Esta organización es relevante tanto para el desarrollo del shellcode ---que necesita escribir en regiones ejecutables y localizar las secciones del ejecutable huésped--- como para el análisis forense: las regiones anónimas con permisos de ejecución y sin respaldo en ningún fichero en disco son una de las huellas características del \textit{Reflective Loading}, identificables mediante Volatility~3 en los volcados analizados en el Capítulo~\ref{chap:incidente}.
 
 \subsection{Genealogía de Procesos en Windows}
 
 Al iniciar, Windows lanza una serie de procesos fundamentales para gestionar todo el sistema operativo, desde la administración de recursos y servicios hasta la interacción con el usuario. Estos procesos forman una jerarquía, donde cada nuevo proceso puede generar otros procesos hijos según las necesidades del sistema o del usuario.
 
-La genealogía de procesos muestra esta estructura desde el arranque del sistema hasta el inicio de sesión del usuario. Comprenderla es clave para análisis forense, respuesta a incidentes y detección de malware, ya que permite identificar comportamientos anómalos en los procesos del sistema.
+La genealogía de procesos muestra la jerarquía padre-hijo desde el arranque del sistema hasta el inicio de sesión. Conocerla es fundamental para el análisis forense del Capítulo~\ref{chap:incidente}: detectar comportamientos anómalos requiere saber qué relaciones padre-hijo son normales en Windows. Por ejemplo, un \texttt{powershell.exe} lanzado por el programador de tareas (\texttt{taskhostw.exe}) puede ser legítimo o puede ser la señal del mecanismo de persistencia mediante LOLBins analizado en el incidente.
 
 \vspace{1em}
 \noindent Una genealogía típica de procesos en Windows se representa a continuación:
 
-\begin{center}
-    \includegraphics[width=0.95\textwidth]{figures/fig-annex-win-process-genealogy.png}
-\end{center}
+\begin{figure}[H]
+    \centering
+    \makebox[\textwidth]{\includegraphics[width=1.55\textwidth]{figures/fig-annex-win-process-genealogy.png}}
+    \caption{Genealogía típica de procesos en Windows desde el arranque del sistema hasta el inicio de sesión. Fuente: \texttt{youtube.com/13cubed}}
+    \label{fig:win-process-genealogy}
+\end{figure}
 
-\noindent Fuente: \texttt{youtube.com/13cubed}
-
-\subsection*{Nivel 0: Proceso raíz}
+\vspace{0.5em}
 \begin{itemize}
-    \item \textbf{System}: Primer proceso de espacio de usuario iniciado por el kernel. Tiene un PID fijo (normalmente 4) y no tiene padre.
-\end{itemize}
-
-\subsection*{Nivel 1: Session Manager}
-\begin{itemize}
-    \item \textbf{smss.exe (Session Manager Subsystem)}: Primer proceso real del espacio de usuario. Inicia las sesiones del sistema y lanza procesos críticos como \texttt{csrss.exe}, \texttt{wininit.exe} y \texttt{winlogon.exe}.
-\end{itemize}
-
-\subsection*{Nivel 2: Procesos críticos del sistema}
-\begin{itemize}
-    \item \textbf{csrss.exe}: Gestiona la consola y la creación de procesos. Hay una instancia por sesión.
-    \item \textbf{wininit.exe}: Lanza procesos esenciales como \texttt{services.exe}, \texttt{lsaiso.exe} y \texttt{lsass.exe}.
-    \item \textbf{winlogon.exe}: Gestiona la autenticación del usuario y permanece activo durante la sesión interactiva.
-\end{itemize}
-
-\subsection*{Nivel 3: Procesos del sistema}
-\begin{itemize}
-    \item \textbf{services.exe}: Service Control Manager. Inicia y gestiona los servicios del sistema, incluidos los alojados por \texttt{svchost.exe}.
-    \item \textbf{lsaiso.exe}: Proceso de seguridad aislado que implementa funciones de cifrado y autenticación (opcional en versiones modernas de Windows).
-    \item \textbf{lsass.exe}: Local Security Authority Subsystem Service. Encargado de políticas de seguridad, autenticación y gestión de credenciales.
-\end{itemize}
-
-\subsection*{Nivel 4: Servicios alojados y utilidades del sistema}
-\begin{itemize}
-    \item \textbf{svchost.exe}: Proceso contenedor que aloja múltiples servicios del sistema. Existen varias instancias según los grupos de servicios.
-    \item \textbf{runtimebroker.exe / taskhostw.exe}: Procesos auxiliares para la ejecución de aplicaciones y tareas programadas.
-\end{itemize}
-
-\subsection*{Procesos del usuario interactivo}
-\begin{itemize}
-    \item \textbf{userinit.exe}: Iniciado por \texttt{winlogon.exe} tras la autenticación. Lanza el shell principal del usuario y termina.
-    \item \textbf{explorer.exe}: Shell gráfico de Windows, representa el escritorio, la barra de tareas y el menú de inicio. Es el proceso raíz del entorno del usuario.
+    \item \textbf{System (PID 4)}: Primer proceso del espacio de usuario iniciado por el kernel. No tiene padre.
+    \item \textbf{smss.exe}: Session Manager. Inicia las sesiones y lanza \texttt{csrss.exe}, \texttt{wininit.exe} y \texttt{winlogon.exe}.
+    \item \textbf{csrss.exe}: Gestiona la consola y la creación de procesos. Una instancia por sesión.
+    \item \textbf{wininit.exe}: Lanza \texttt{services.exe}, \texttt{lsaiso.exe} y \texttt{lsass.exe}.
+    \item \textbf{winlogon.exe}: Gestiona la autenticación del usuario durante la sesión interactiva.
+    \item \textbf{services.exe}: Service Control Manager. Inicia y gestiona los servicios del sistema.
+    \item \textbf{lsass.exe}: Local Security Authority. Gestiona políticas de seguridad, autenticación y credenciales.
+    \item \textbf{svchost.exe}: Proceso contenedor para múltiples servicios del sistema. Existen varias instancias según los grupos de servicios.
+    \item \textbf{taskhostw.exe}: Proceso auxiliar para la ejecución de tareas programadas; es el padre directo de los procesos lanzados por el programador de tareas.
+    \item \textbf{explorer.exe}: Shell gráfico de Windows. Proceso raíz del entorno interactivo del usuario.
 \end{itemize}
 

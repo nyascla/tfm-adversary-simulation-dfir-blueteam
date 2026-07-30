@@ -77,14 +77,6 @@ El contenido se organiza en dos bloques complementarios:
 
 El proyecto está diseñado para que el analista pueda avanzar de forma autónoma utilizando únicamente las evidencias del caso. Si en algún momento necesita orientación sobre dónde buscar rastros de una técnica, puede consultar el Capítulo \ref{chap:incidente}. Si, en cambio, desea entender en profundidad por qué el atacante actuó de una determinada manera o cómo funciona una técnica concreta, puede acudir al Capítulo \ref{chap:red-team}, donde se detalla su implementación desde la perspectiva del red team.
 
-\begin{center}
-\fbox{
-    \begin{minipage}{0.75\textwidth}
-        \centering
-        \textbf{Si deseas analizar el caso sin spoilers, no continúes leyendo.}
-    \end{minipage}
-}
-\end{center}
 
 
 
@@ -493,20 +485,7 @@ Una vez obtenida la base de un módulo concreto, el siguiente paso es analizar s
 
 Iterando esta tabla hasta encontrar la función deseada, el shellcode puede reconstruir la dirección exacta y, a partir de ese momento, invocar la API igual que lo haría un binario convencional.
 
-Este mecanismo resuelve completamente la problemática del \textit{runtime linking} dentro de un entorno sin información previa como es el shellcode. Para este proyecto se han utilizado implementaciones propias en ensamblador tanto para la obtención del \textit{module base address} a través del PEB, como para la resolución dinámica de funciones exportadas. Dichas implementaciones pueden consultarse en los siguientes repositorios:
-
-\begin{itemize}
-    \item Implementación de \texttt{GetModuleHandle}-like:
-    \begin{itemize}
-        \item x64: \cite{x64_get_module}
-        \item x86: \cite{x86_get_module}
-    \end{itemize}
-    \item Implementación de \texttt{GetProcAddress}-like:
-    \begin{itemize}
-        \item x64: \cite{x64_get_proc}
-        \item x86: \cite{x86_get_proc}
-    \end{itemize}
-\end{itemize}
+Este mecanismo resuelve completamente la problemática del \textit{runtime linking} dentro de un entorno sin información previa como es el shellcode. Para este proyecto se han utilizado implementaciones propias en ensamblador tanto para la obtención del \textit{module base address} a través del PEB, como para la resolución dinámica de funciones exportadas. La implementación \texttt{GetModuleHandle}-like recorre el campo \texttt{InLoadOrderModuleList} del PEB para localizar el módulo cargado por nombre sin invocar ninguna API del sistema \cite{x64_get_module, x86_get_module}; la implementación \texttt{GetProcAddress}-like itera la Export Address Table del módulo ya localizado para resolver la dirección de función por nombre en tiempo de ejecución \cite{x64_get_proc, x86_get_proc}. Ambas variantes ---x86 y x64--- se han desarrollado íntegramente en ensamblador y están disponibles en el repositorio público del proyecto.
 
 \subsubsection{Hashing de nombres de funciones}
 
@@ -542,10 +521,7 @@ A continuación se muestran ejemplos de payloads desarrollados para este proyect
 \paragraph{MessageBox payload}  
 Un payload sencillo cuyo objetivo es mostrar un \textit{message box}. Se ha utilizado para validar las rutinas de inyección de código y comprobar la correcta resolución de funciones mediante \textit{runtime linking}.
 
-\begin{itemize}
-    \item x64: \cite{github-messagebox-x64}
-    \item x86: \cite{github-messagebox-x86}
-\end{itemize}
+El código fuente está disponible en el repositorio público del proyecto en sus variantes x64 \cite{github-messagebox-x64} y x86 \cite{github-messagebox-x86}.
 
 \paragraph{Reverse Shell payload}
 Este es el \textbf{payload utilizado en la versión final del ataque} descrito en este trabajo. Se trata de la reverse shell empleada durante toda la ejecución práctica del ejercicio Red Team.

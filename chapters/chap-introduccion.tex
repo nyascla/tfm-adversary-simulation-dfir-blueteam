@@ -4,7 +4,7 @@
 
 \section{Alcance}
 
-La capacidad de un analista de ciberseguridad para detectar, investigar y responder ante un incidente depende directamente de su comprensión del adversario: qué técnicas emplea, cómo las encadena a lo largo de una intrusión y qué decisiones técnicas motivan cada acción. Este trabajo aborda esa necesidad mediante el diseño, desarrollo y ejecución controlada de un ciberataque realista que recorre el ciclo completo de intrusión, desde el acceso inicial hasta las acciones finales sobre el sistema comprometido.
+La capacidad de un analista de ciberseguridad para detectar, investigar y responder ante un incidente depende directamente de su comprensión del adversario: qué técnicas emplea, cómo las encadena a lo largo de una intrusión y qué decisiones técnicas motivan cada acción. Sin embargo, los recursos formativos disponibles suelen presentar estas técnicas de forma aislada ---un módulo sobre inyección de código, otro sobre persistencia, otro sobre análisis forense--- o proporcionan artefactos ya generados sin mostrar el proceso ofensivo que los originó. El analista así formado reconoce indicadores individuales pero no comprende la lógica del ataque que los conecta. Este trabajo aborda esa carencia mediante el diseño, desarrollo y ejecución controlada de un ciberataque realista que recorre el ciclo completo de intrusión, desde el acceso inicial hasta las acciones finales sobre el sistema comprometido.
 
 El trabajo produce tres resultados concretos. En primer lugar, un conjunto de artefactos forenses extraídos de los sistemas comprometidos, que constituye la base para ejercicios de análisis forense y respuesta a incidentes. En segundo lugar, una documentación estructurada del ataque que establece la trazabilidad entre cada acción ofensiva, la técnica MITRE ATT\&CK asociada y los artefactos donde se manifiesta su evidencia. En tercer lugar, el código fuente completo de todos los \textit{payloads} y técnicas de inyección desarrollados manualmente, junto con la documentación de las decisiones técnicas adoptadas en cada fase, lo que permite al analista estudiar, reproducir y experimentar con cada componente ofensivo.
 
@@ -12,9 +12,9 @@ El alcance del trabajo integra así la perspectiva defensiva y la ofensiva: el a
 
 \section{Justificación}
 
-Este trabajo se enmarca en la disciplina de \textit{simulación de adversarios} (\textit{Adversary Simulation}), una metodología que reproduce el comportamiento de un atacante real en un entorno controlado con el fin de evaluar la eficacia de los sistemas de defensa y las capacidades del personal de seguridad.
+La formación en ciberseguridad adolece de un problema estructural: los recursos disponibles presentan las técnicas ofensivas de forma aislada ---un módulo sobre inyección de código, otro sobre persistencia, otro sobre análisis de memoria--- o proporcionan artefactos forenses descontextualizados sin dar acceso al proceso ofensivo que los originó. Esta fragmentación impide al analista comprender la lógica encadenada de una intrusión real: cómo cada decisión táctica del atacante depende de las anteriores y condiciona las siguientes. El analista así formado reconoce síntomas individuales, pero no está preparado para razonar sobre las causas que los conectan.
 
-En este caso, la simulación no se orienta a la evaluación de controles técnicos, sino a la formación de analistas. Los recursos formativos disponibles en ciberseguridad suelen presentar técnicas aisladas o proporcionar artefactos forenses descontextualizados, sin ofrecer al analista acceso al proceso ofensivo que los originó. Esta fragmentación dificulta la adquisición de una visión integral del ciclo de ataque y la comprensión de las motivaciones del adversario en cada fase. El presente trabajo aborda esta carencia proporcionando un escenario completo ---ataque, documentación y artefactos--- que permite al analista practicar la detección, la investigación y la interpretación de un incidente de principio a fin, comprendiendo tanto las evidencias que debe buscar como las decisiones del atacante que las generaron.
+Este trabajo se enmarca en la disciplina de \textit{simulación de adversarios} (\textit{Adversary Simulation}) para abordar esa carencia directamente. En lugar de orientarse a la evaluación de controles técnicos, la simulación se diseña como recurso formativo: proporciona un escenario completo ---ataque, documentación y artefactos--- que permite al analista practicar la detección, la investigación y la interpretación de un incidente de principio a fin, comprendiendo tanto las evidencias que debe buscar como las decisiones del atacante que las generaron.
 
 \section{Diferenciación frente a otros recursos formativos}
 
@@ -42,7 +42,7 @@ El resultado es un recurso que genera un conjunto de artefactos forenses trazabl
 
 \begin{figure}[H]
     \centering
-    \makebox[\textwidth]{\includegraphics[width=1.3\textwidth]{figures/contribucion.png}}
+    \makebox[\textwidth]{\includegraphics[width=1.55\textwidth]{figures/contribucion.png}}
     \caption{Visión general del trabajo: el diseño y desarrollo manual del ataque (Fase~1) se ejecuta en un entorno controlado de laboratorio (Fase~2), generando artefactos forenses trazables a MITRE ATT\&CK (Fase~3) que constituyen el material de formación para el analista (Resultado).}
     \label{fig:contribucion}
 \end{figure}
@@ -98,7 +98,7 @@ El trabajo debe funcionar como un recurso formativo completo y autocontenido que
 
 \begin{figure}[H]
     \centering
-    \makebox[\textwidth]{\includegraphics[width=1.3\textwidth]{figures/fig-dual-perspective.png}}
+    \makebox[\textwidth]{\includegraphics[width=1.55\textwidth]{figures/fig-dual-perspective.png}}
     \caption{Perspectiva dual del incidente. El mismo escenario de ataque se documenta desde dos perspectivas complementarias: la reconstrucción forense estructurada por la Cyber Kill Chain y MITRE ATT\&CK (Capítulo~\ref{chap:incidente}), y el desarrollo técnico de cada componente ofensivo con su código fuente (Capítulo~\ref{chap:red-team}).}
     \label{fig:dual-perspective}
 \end{figure}

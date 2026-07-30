@@ -29,8 +29,8 @@ A nivel técnico, el incidente simulado se estructura en dos fases diferenciadas
 
 \begin{figure}[H]
     \centering
-    \makebox[\textwidth]{\includegraphics[width=1.3\textwidth]{figures/fig-ataque-flow.png}}
-    \caption{Visión general del escenario: actores, infraestructura e interacciones. El atacante obtiene acceso inicial mediante un dispositivo BadUSB (Stage~1), despliega un implante persistente en memoria con comunicación cifrada hacia su infraestructura \acrshort{c2} (Stage~2) y genera artefactos forenses que el analista utiliza para la reconstrucción del incidente.}
+    \makebox[\textwidth]{\includegraphics[width=1.55\textwidth]{figures/fig-ataque-flow.png}}
+    \caption{Visión general del escenario de simulación: actores, infraestructura y flujo de las dos fases (Stage~1: BadUSB $\rightarrow$ reverse shell; Stage~2: DLL Hijacking $\rightarrow$ implante \acrshort{c2} en memoria).}
     \label{fig:ataque}
 \end{figure}
 
@@ -80,7 +80,7 @@ No se trata de una investigación completa, sino de una referencia estructurada 
 
 \begin{figure}[H]
     \centering
-    \makebox[\textwidth]{\includegraphics[width=1.3\textwidth,height=0.85\textheight,keepaspectratio]{figures/fig-ckc-flow.png}}
+    \makebox[\textwidth]{\includegraphics[width=1.55\textwidth,height=0.85\textheight,keepaspectratio]{figures/fig-ckc-flow.png}}
     \caption{Flujo completo del ataque a través de las siete fases de la Cyber Kill Chain. Cada fase muestra la motivación del atacante y las técnicas MITRE ATT\&CK empleadas, agrupadas por etapas operativas (Pre-ataque, Stage~1, Stage~2 e Impacto).}
     \label{fig:ckc-flow}
 \end{figure}
@@ -144,12 +144,7 @@ El conjunto completo de evidencias forenses del incidente está disponible en el
 
 Los artefactos recopilados incluyen un volcado de la memoria RAM de la estación de trabajo comprometida, los registros de eventos del sistema (PowerShell, Sysmon, Security, TaskScheduler), artefactos del sistema de archivos (\$MFT, Prefetch, Amcache) y las capturas de tráfico de red generadas por Suricata.
 
-La adquisición se ha realizado con \textbf{KAPE} \cite{kape-targets}, utilizando los siguientes \textit{Targets} (ficheros \texttt{.tkape} que definen qué artefactos se recolectan y desde qué rutas):
-
-\begin{itemize}
-    \item \texttt{\string!SANS\_Triage} \cite{sans_triage_kape}
-    \item \texttt{EventLogs} \cite{eventlogs_kape}
-\end{itemize}
+La adquisición se ha realizado con \textbf{KAPE} \cite{kape-targets}, empleando dos \textit{Targets} (ficheros \texttt{.tkape} que definen qué artefactos recolectar y desde qué rutas): \texttt{!SANS\_Triage} \cite{sans_triage_kape}, que cubre la mayoría de artefactos de triaje forense, y \texttt{EventLogs} \cite{eventlogs_kape}, que complementa la recopilación de registros de eventos del sistema.
 
 \subsection{Cómo utilizar este recurso}
 
@@ -168,11 +163,3 @@ Este trabajo está diseñado para que el analista pueda abordar el incidente de 
 
 El analista puede avanzar utilizando únicamente las evidencias del caso. Si necesita orientación sobre dónde buscar rastros de una técnica concreta, puede consultar el Capítulo~\ref{chap:incidente}. Si desea comprender cómo y por qué el atacante construyó una herramienta determinada, puede acudir al Capítulo~\ref{chap:red-team}.
 
-\begin{center}
-\fbox{
-    \begin{minipage}{0.75\textwidth}
-        \centering
-        \textbf{Si deseas analizar el caso sin spoilers, no continúes leyendo.}
-    \end{minipage}
-}
-\end{center}

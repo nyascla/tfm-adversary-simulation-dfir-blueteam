@@ -1,13 +1,10 @@
 \subsection{Portable Executable (PE)}
 
-El formato \textit{Portable Executable} (\acrshort{pe}) es el estándar de Windows para almacenar ejecutables, bibliotecas dinámicas (\textit{\acrshort{dll}s}) y otros tipos de archivos que pueden ser cargados y ejecutados por el sistema operativo.  
-Es el equivalente funcional del formato ELF en Linux y proporciona toda la información necesaria para que el cargador de Windows gestione la ejecución de un programa: estructura de secciones, tablas de importación y exportación, encabezados, y metadatos de la aplicación.  
-Gracias a esta organización, el sistema puede ubicar código y datos en memoria, resolver dependencias dinámicas y garantizar la correcta ejecución de procesos de manera segura y eficiente.
+El formato \textit{Portable Executable} (\acrshort{pe}) es el estándar de Windows para almacenar ejecutables, bibliotecas dinámicas (\textit{\acrshort{dll}s}) y otros tipos de archivos que pueden ser cargados y ejecutados por el sistema operativo. Es el equivalente funcional del formato ELF en Linux y proporciona toda la información necesaria para que el cargador de Windows gestione la ejecución de un programa: estructura de secciones, tablas de importación y exportación, encabezados y metadatos de la aplicación.
 
-Los \acrshort{pe} file es un fichero con valores hexadecimales dispuestos en un layout especifico para poder ser recorrido
+El conocimiento detallado del formato PE es imprescindible para tres de las técnicas desarrolladas en el Capítulo~\ref{chap:red-team}: el \textit{Reflective Loader} que carga el implante de \textit{Sliver} en memoria debe parsear manualmente las cabeceras del PE para mapear las secciones y aplicar las relocaciones sin ayuda del cargador del sistema; el shellcode implementa su propia versión de \texttt{GetProcAddress} recorriendo la tabla de exportaciones del módulo cargado; y la técnica de \textit{DLL Proxying} exige comprender la tabla de exportaciones para reenviar selectivamente las llamadas legítimas a la \acrshort{dll} original.
 
-Un archivo \acrshort{pe} (\textit{Portable Executable}) es un fichero binario cuyos valores están organizados en un diseño específico que permite recorrerlo y analizarlo de manera estructurada.  
-La disposición de los encabezados, secciones y demás campos, incluyendo los offsets estándar de cada componente, se ilustra detalladamente en la infografía disponible en \cite{peinfografia}.
+Un archivo \acrshort{pe} es un fichero binario cuyos valores están organizados en un diseño específico que permite recorrerlo y analizarlo de manera estructurada. La disposición de los encabezados, secciones y demás campos, incluyendo los offsets estándar de cada componente, se ilustra en la infografía disponible en \cite{peinfografia}.
 
 \subsubsection{Headers}
 
@@ -117,13 +114,3 @@ En el siguiente código se muestra cómo recorrer las secciones de un archivo \a
 En la implementación propia de un \textit{Windows Loader} simplificado~\cite{walkingloader}, también se muestra cómo, desde C, se pueden iterar las secciones del \acrshort{pe}, reservar la memoria correspondiente, mapearlas adecuadamente y aplicar los parcheos necesarios.
 
 
-\subsubsection{Ejemplo práctico: parcheo de un PE y modificación del Entry Point}
-
-Como cierre a esta sección, se presenta un ejemplo práctico que ilustra cómo modificar un archivo \acrshort{pe} para alterar su flujo de ejecución durante la carga. En este proyecto se incluye un script en Python que automatiza el proceso de parcheo de un binario arbitrario, incorporando un \textit{shellcode} desarrollado específicamente para esta prueba. Dicho \textit{shellcode} muestra una ventana mediante la función \texttt{MessageBoxA} antes de que el programa continúe ejecutándose con normalidad.
-
-La técnica empleada consiste en insertar el \textit{shellcode} dentro del propio archivo \acrshort{pe}, ubicándolo en una zona del fichero que no contenga datos relevantes, y modificar el \textit{Entry Point} para que apunte a este nuevo código en lugar del original. Para mantener el comportamiento legítimo del ejecutable, el \textit{shellcode} incluye un salto de retorno hacia la dirección del \textit{Entry Point} original, de manera que, tras finalizar la ejecución de la rutina inyectada, el programa retoma su flujo normal sin alteraciones perceptibles.
-
-Este ejemplo demuestra de forma práctica cómo las estructuras internas del formato \acrshort{pe} pueden manipularse para modificar el inicio de ejecución sin comprometer la funcionalidad del binario, proporcionando un entorno ideal para experimentar con técnicas de parcheo, carga manual y redirección de control.
-
-El script encargado del parcheo puede encontrarse en~\cite{binary_patching_entrypoint},
-y el \textit{shellcode} desarrollado específicamente para esta prueba en~\cite{messagebox_patch_shellcode}.
