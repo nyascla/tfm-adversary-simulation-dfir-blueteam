@@ -146,6 +146,23 @@ Los artefactos recopilados incluyen un volcado de la memoria RAM de la estación
 
 La adquisición se ha realizado con \textbf{KAPE} \cite{kape-targets}, empleando dos \textit{Targets} (ficheros \texttt{.tkape} que definen qué artefactos recolectar y desde qué rutas): \texttt{!SANS\_Triage} \cite{sans_triage_kape}, que cubre la mayoría de artefactos de triaje forense, y \texttt{EventLogs} \cite{eventlogs_kape}, que complementa la recopilación de registros de eventos del sistema.
 
+\subsection{Vista previa: Reproducción de la cadena de ataque}
+\label{sec:preview-reproduccion}
+
+% TODO [PREVIEW Metodología]: Vista previa de la reproducción completa del ataque.
+% Contenido a redactar (breve, es un anticipo, no el detalle):
+%   - Presentar los repositorios de GitHub de apoyo como material didáctico clave:
+%       el lector puede "jugar" con el ataque, no solo leerlo. AQUÍ ES DONDE DEBEN
+%       QUEDAR MUY CLAROS Y RESALTADOS LOS REPOS (nombre + URL + qué permite hacer).
+%   - Avance de las tres fases de la reproducción (reverse shell -> implante Sliver
+%       -> prueba de éxito) y del flujo de las mismas.
+%   - Referencia al Capítulo~\ref{chap:reproduccion}, donde está el paso a paso
+%       completo, y enlace con la tabla maestra paso->repo->evidencia.
+%   - Nota de uso responsable: solo laboratorio controlado / PoC no destructiva.
+%
+% Nota: mantener esta sección como anticipo (NO duplicar el contenido del
+% capítulo de reproducción ni del capítulo Red Team).
+
 \subsection{Cómo utilizar este recurso}
 
 Este trabajo está diseñado para que el analista pueda abordar el incidente de forma autónoma, eligiendo su nivel de profundidad. El contenido se estructura en tres bloques complementarios:
@@ -159,6 +176,14 @@ Este trabajo está diseñado para que el analista pueda abordar el incidente de 
 
     \item \textbf{Capítulo \ref{chap:red-team}: Perspectiva del atacante --- Desarrollo de payloads y decisiones técnicas.}
     Explica la construcción de cada componente ofensivo, las decisiones de diseño y el código fuente completo, permitiendo al analista estudiar, reproducir y experimentar con cada técnica.
+
+    % TODO [Nav]: añadir aquí un cuarto bloque de navegación hacia el nuevo
+    % Capítulo~\ref{chap:reproduccion} (ver Sección~\ref{sec:preview-reproduccion}),
+    % siguiendo el mismo formato que los anteriores.
+    %
+    % \item \textbf{Capítulo \ref{chap:reproduccion}: Reproducción de la cadena de ataque.}
+    % Ruta paso a paso para reconstruir la intrusión completa en el laboratorio a
+    % partir de los repositorios de apoyo, con el resultado esperado en cada fase.
 \end{itemize}
 
 El analista puede avanzar utilizando únicamente las evidencias del caso. Si necesita orientación sobre dónde buscar rastros de una técnica concreta, puede consultar el Capítulo~\ref{chap:incidente}. Si desea comprender cómo y por qué el atacante construyó una herramienta determinada, puede acudir al Capítulo~\ref{chap:red-team}.

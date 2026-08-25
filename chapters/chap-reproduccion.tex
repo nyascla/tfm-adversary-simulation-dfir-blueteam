@@ -1,0 +1,98 @@
+\chapter{Reproducción de la Cadena de Ataque}
+\label{chap:reproduccion}
+
+% TODO [Capítulo nuevo] - Redactar la introducción.
+% Idea general: el objetivo de este capítulo es que el lector pueda reconstruir la
+% intrusión completa en un entorno de laboratorio a partir de los repositorios de
+% GitHub de apoyo. A diferencia de los capítulos anteriores (que explican QUÉ pasó
+% y CÓMO se construyó cada pieza), este capítulo es una ruta práctica: qué
+% descargar, cómo compilarlo, dónde deja la shell, cómo preparar el BadUSB, cómo
+% secuestrar la DLL para cargar el implante de Sliver y cómo comprobar que la kill
+% chain ha funcionado.
+%
+% Nota de uso responsable a incluir aquí (o en la Sección~1): material de estudio
+% para uso EXCLUSIVO en laboratorio controlado y desechable; la PoC es no
+% destructiva y los valores específicos aparecen saneados.
+
+% =============================================================================
+
+\section{Repositorios de apoyo del trabajo}
+\label{sec:repositorios}
+
+% TODO [REPOS - CRÍTICO] - Destacar y resaltar los repositorios de GitHub.
+% Aquí es donde los repos deben quedar MUY claros y separados como material de
+% valor didáctico. Cada uno debe tener: nombre, URL, propósito y qué permite
+% "jugar" al lector (la carga didáctica). Recomendado: una tabla (columnas
+% Repo / URL / Propósito / Valor didáctico) o un recuadro destacado.
+%
+% Pendiente de confirmar la lista REAL de repos con su URL:
+%   - mal-dev-lab (nyascla) ... [rellenar]
+%   - repo BadUSB / payload ... [rellenar]
+%   - repo DLL hijacking / implante Sliver ... [rellenar]
+%   - otros respositorios de apoyo ... [rellenar]
+%
+% Nota: revisar que todas las citas de extras/references.bib apuntan a la rama /
+% estructura CANÓNICA (hay rutas legacy duplicadas; unificar). Ver también
+% inconsistencia netutils.dll vs calibre-launcher.dll en results.tex.
+
+% =============================================================================
+
+\section{Requisitos y entorno de laboratorio}
+\label{sec:requisitos-reproduccion}
+
+% TODO [Requirementos] Redactar: hardware (BadUSB/Flipper/Rubber Ducky), máquina
+% víctima Windows 11 unida a dominio (GOAD-Light), servidores AWS (CDN, reverse
+% shell, Sliver), herramientas y versiones, topología de red, tiempos estimados
+% por fase.
+
+\section{Mapa de la reproducción}
+\label{sec:mapa-reproduccion}
+
+% TODO [Tabla maestra] Redactar la tabla que cruza: Paso | Repo/archivo | Comando
+% clave | Resultado esperado | Artefacto/EventID que lo confirma. Sirve de
+% "mapa" del capítulo y como puente hands-on <-> forense.
+
+% =============================================================================
+% Esta guía se organiza en tres fases que reflejan las dos etapas del ataque
+% (Stage 1 y Stage 2) más la verificación final del impacto. Cada fase remite al
+% código ya explicado en el Capítulo~\ref{chap:red-team}.
+% =============================================================================
+
+\section{Fase 1 --- Obtención de la reverse shell}
+\label{sec:reproduccion-fase1}
+
+% TODO [Fase 1] Redactar, subdividiendo:
+%   1.1 Descarga y compilación del payload (comandos de build, dónde deja la shell).
+%   1.2 Preparación del dispositivo BadUSB (script/emulación HID).
+%   1.3 Conexión, listener y captura de la shell (comando + evidencia).
+
+\section{Fase 2 --- Secuestro de DLL y despliegue del implante Sliver}
+\label{sec:reproduccion-fase2}
+
+% TODO [Fase 2] Redactar, subdividiendo:
+%   2.1 Generación del implante Sliver y subida al CDN (beacon HTTPS).
+%   2.2 Construcción de la DLL maliciosa (Side Loading + Proxying, fichero .def,
+%       compilación con mingw).
+%   2.3 Inyección y carga reflectiva del implante (paso a paso + evidencia).
+
+\section{Fase 3 --- Acciones finales: prueba de éxito}
+\label{sec:reproduccion-fase3}
+
+% TODO [Fase 3] Redactar: ejecución del assembly .NET desde el implante, creación
+% del fichero indicador en el escritorio y cómo verificar que la kill chain se ha
+% completado (IOC de cierre).
+
+\section{Verificación y trazabilidad}
+\label{sec:verificacion-reproduccion}
+
+% TODO [Verificación] Redactar: cómo comprobar en cada paso que la fase quedó
+% registrada. Tabla: Paso | Técnica MITRE ATT&CK | EventID/artefacto | Herramienta
+% forense (KAPE, Volatility 3, EvtxECmd, Wireshark).
+
+\section{Solución de problemas}
+\label{sec:troubleshooting}
+
+% TODO [Troubleshooting] Redactar fallos habituales y su resolución:
+% AMSI detecta el bypass, ruta de la DLL (%LOCALAPPDATA%), Defender bloquea,
+% firewall, desalineación de pila en x64, tiempos de beacon, renombrado de la DLL.
+
