@@ -1,6 +1,4 @@
 
-- [ ] en el punto 6.4.3 indicar que ese mini c2 esta en el repo del shellcode en la carpeta tools
-- [ ] en el punto 6.5.2 no se puede hacer copy de la dll legitima a la carpeta /input porque estan en maquinas diferentes, lo que haces en obtener una version de la dll legitima y ponerla en la carpeta input normalemnte instalando la misma version del ejecutable objetivo en otra maquina de prueba de este modo consigues una copia de la dll legiima para obtener sus exports y asi  poder hacer el proxy
 ---
 
 - [x] `chap-metodologia.tex:152` — Vista previa de la reproducción completa del ataque.
