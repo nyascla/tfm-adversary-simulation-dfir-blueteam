@@ -2,6 +2,7 @@
 
 # Latex
 main*
+!release/main.pdf 
 !main.tex 
 
 presentacion/presentacion*
