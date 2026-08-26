@@ -18,8 +18,19 @@
     \end{column}
     \begin{column}{0.54\textwidth}
       \centering
-      \includegraphics[width=\textwidth]{assets/contribucion.png}
-      \par{\scriptsize\color{midgray}Fases del trabajo: diseño manual $\rightarrow$ ejecución en laboratorio $\rightarrow$ artefactos trazables $\rightarrow$ recurso formativo}
+      \begin{tikzpicture}[
+        paso/.style={draw=accent, fill=accent!10, rounded corners=2pt, align=center,
+                     font=\scriptsize\bfseries, text=ink, inner sep=4pt, text width=0.34\textwidth}
+      ]
+        \node[paso] (p1) {1. Diseño manual\\ del ataque};
+        \node[paso, below=0.5em of p1] (p2) {2. Ejecución en\\ laboratorio};
+        \node[paso, below=0.5em of p2] (p3) {3. Artefactos\\ trazables};
+        \node[paso, below=0.5em of p3] (p4) {4. Recurso\\ formativo};
+        \draw[->, thick, draw=accent] (p1.south) -- (p2.north);
+        \draw[->, thick, draw=accent] (p2.south) -- (p3.north);
+        \draw[->, thick, draw=accent] (p3.south) -- (p4.north);
+      \end{tikzpicture}
+      \par\vspace{0.3em}{\scriptsize\color{midgray}El ataque se documenta y se reutiliza como recurso}
     \end{column}
   \end{columns}
 \end{frame}

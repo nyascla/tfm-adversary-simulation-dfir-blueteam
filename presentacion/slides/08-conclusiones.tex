@@ -72,23 +72,22 @@
   {\centering\LARGE\bfseries\color{ink} Gracias por su atención\par}
   \vspace{0.8em}
   {\centering\normalsize\color{midgray} ¿Preguntas?\par}
-  \vspace{2em}
+  \vspace{1em}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.30\textwidth}
       \centering
-      \begin{tikzpicture}
-        \node[draw=midgray, dashed, rounded corners=2pt, minimum size=2.2cm,
-              align=center, font=\scriptsize\color{midgray}] {QR\\código\\GitHub};
-      \end{tikzpicture}
-      \par{\scriptsize Repositorios de código}
+      \includegraphics[height=2.5cm,keepaspectratio]{assets/qr-shellcode.png}
+      \par{\scriptsize\color{ink}shellcode-toolkit\\\color{midgray}reverse shell en ASM}
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.30\textwidth}
       \centering
-      \begin{tikzpicture}
-        \node[draw=midgray, dashed, rounded corners=2pt, minimum size=2.2cm,
-              align=center, font=\scriptsize\color{midgray}] {QR\\evidencias};
-      \end{tikzpicture}
-      \par{\scriptsize Pack de evidencias del incidente}
+      \includegraphics[height=2.5cm,keepaspectratio]{assets/qr-hijack.png}
+      \par{\scriptsize\color{ink}dll-hijack-toolkit\\\color{midgray}Stage 2 · DLL Hijacking}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \centering
+      \includegraphics[height=2.5cm,keepaspectratio]{assets/qr-evidencias.png}
+      \par{\scriptsize\color{ink}Pack de evidencias\\\color{midgray}artefactos del incidente}
     \end{column}
   \end{columns}
   \vfill

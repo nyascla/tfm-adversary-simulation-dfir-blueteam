@@ -7,9 +7,40 @@
 % --- S10 · VISIÓN GLOBAL ------------------------------------------------------
 \begin{frame}{La intrusión completa en la Cyber Kill Chain}
   \centering
-  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{assets/fig-ckc-flow.png}
-  \par\vspace{0.4em}
-  {\small 7 fases · 4 etapas operativas (pre-ataque, Stage 1, Stage 2, impacto) · cada acción mapeada a ATT\&CK}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    etapaA/.style={draw=accent, fill=accent!10, rounded corners=3pt, align=center,
+                   font=\scriptsize\bfseries, text=ink, inner sep=6pt, text width=0.15\textwidth},
+    etapaR/.style={draw=redteam, fill=redteam!10, rounded corners=3pt, align=center,
+                   font=\scriptsize\bfseries, text=ink, inner sep=6pt, text width=0.15\textwidth},
+    etapaK/.style={draw=attck, fill=attck!10, rounded corners=3pt, align=center,
+                   font=\scriptsize\bfseries, text=ink, inner sep=6pt, text width=0.15\textwidth},
+    etapaB/.style={draw=blueteam, fill=blueteam!10, rounded corners=3pt, align=center,
+                   font=\scriptsize\bfseries, text=ink, inner sep=6pt, text width=0.15\textwidth},
+    fasesA/.style={draw=accent!50, fill=accent!20, rounded corners=3pt, align=center,
+                   font=\scriptsize, text=ink, inner sep=6pt, text width=0.70\textwidth},
+    fasesR/.style={draw=redteam!50, fill=redteam!20, rounded corners=3pt, align=center,
+                   font=\scriptsize, text=ink, inner sep=6pt, text width=0.70\textwidth},
+    fasesK/.style={draw=attck!50, fill=attck!20, rounded corners=3pt, align=center,
+                   font=\scriptsize, text=ink, inner sep=6pt, text width=0.70\textwidth},
+    fasesB/.style={draw=blueteam!50, fill=blueteam!20, rounded corners=3pt, align=center,
+                   font=\scriptsize, text=ink, inner sep=6pt, text width=0.70\textwidth}
+  ]
+    \node[etapaA] (e1) {PRE-ATAQUE};
+    \node[fasesA, right=0.9em of e1] (f1) {Reconnaissance $\cdot$ Weaponization};
+    \node[etapaR, below=1.2em of e1] (e2) {STAGE 1};
+    \node[fasesR, right=0.9em of e2] (f2) {Delivery $\cdot$ Exploitation};
+    \node[etapaK, below=1.2em of e2] (e3) {STAGE 2};
+    \node[fasesK, right=0.9em of e3] (f3) {Installation $\cdot$ Command \& Control};
+    \node[etapaB, below=1.2em of e3] (e4) {IMPACTO};
+    \node[fasesB, right=0.9em of e4] (f4) {Actions on Objectives};
+    \draw[->, thick, midgray] (e1.south) -- (e2.north);
+    \draw[->, thick, midgray] (e2.south) -- (e3.north);
+    \draw[->, thick, midgray] (e3.south) -- (e4.north);
+  \end{tikzpicture}%
+  }
+  \par\vspace{0.6em}
+  {\small 4 etapas operativas (pre-ataque, Stage 1, Stage 2, impacto) · cada acción mapeada a ATT\&CK}
 \end{frame}
 
 % --- S11 · ENTREGA -------------------------------------------------------------

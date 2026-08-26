@@ -57,34 +57,7 @@
 \end{frame}
 
 % --- S26 · VALIDACIÓN FORENSE ---------------------------------------------------------
-\begin{frame}{Validación con herramientas forenses estándar}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{itemize}
-        \item \textbf{Volatility 3}: implante en memoria \textit{unbacked} (reflective loading)
-        \item \textbf{EvtxECmd}: línea temporal de eventos (4104, Sysmon, TaskScheduler)
-        \item \textbf{PECmd / MFTECmd}: ejecuciones y secuencia en \$MFT
-        \item \textbf{Wireshark}: beaconing HTTPS y metadatos TLS
-      \end{itemize}
-      \vspace{0.4em}
-      {\small\itshape 100\,\% de los artefactos detectables y analizables con herramientas de la industria.}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \node[draw=midgray, dashed, rounded corners=2pt, text width=4.6cm,
-              minimum height=2.6cm, align=center, font=\scriptsize\color{midgray}]
-          {Captura Volatility 3\\(región RWX unbacked)\\[4pt]\textit{insertar captura}};
-      \end{tikzpicture}
-      \par\vspace{0.5em}
-      \begin{tikzpicture}
-        \node[draw=midgray, dashed, rounded corners=2pt, text width=4.6cm,
-              minimum height=2.6cm, align=center, font=\scriptsize\color{midgray}]
-          {Captura EvtxECmd / Wireshark\\[4pt]\textit{insertar captura}};
-      \end{tikzpicture}
-    \end{column}
-  \end{columns}
-\end{frame}
+% (eliminada)
 
 % --- S27 · REPRODUCIBILIDAD ---------------------------------------------------
 \begin{frame}{Reproducibilidad total: la kill chain, paso a paso}

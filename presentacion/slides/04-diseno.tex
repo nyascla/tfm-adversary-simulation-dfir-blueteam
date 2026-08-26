@@ -32,15 +32,39 @@
 
 % --- S8 · ESCENARIO DE ATAQUE ------------------------------------------------
 \begin{frame}{Escenario: atacante ad hoc en dos etapas}
-  \begin{itemize}
+  \begin{itemize}\footnotesize
     \item Atacante \textbf{ad hoc} con fines didácticos (no emula un APT real)
     \item \textbf{Stage 1:} BadUSB $\rightarrow$ AMSI bypass $\rightarrow$ reverse shell en ensamblador
     \item \textbf{Stage 2:} DLL Hijacking weaponizado $\rightarrow$ implante Sliver C2 en memoria + persistencia
   \end{itemize}
-  \vspace{0.4em}
+  \vspace{0.2em}
   \centering
-  \includegraphics[width=0.82\textwidth,height=0.42\textheight,keepaspectratio]{assets/fig-ataque-flow.png}
-  \par{\scriptsize\color{midgray}Actores, infraestructura y flujo de las dos fases del ataque}
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    f1/.style={draw=redteam, fill=redteam!8, rounded corners=2pt, align=center,
+               font=\scriptsize, text=ink, inner sep=4pt, text width=2.5cm},
+    f2/.style={draw=blueteam, fill=blueteam!8, rounded corners=2pt, align=center,
+               font=\scriptsize, text=ink, inner sep=4pt, text width=2.5cm}
+  ]
+    \node[f1] (a1) {BadUSB\\ (HID)};
+    \node[f1, right=1.6em of a1] (a2) {AMSI bypass\\ reflexión};
+    \node[f1, right=1.6em of a2] (a3) {Reverse shell\\ en ASM};
+    \node[f1, right=1.6em of a3] (a4) {Servidor\\ desechable};
+    \node[f2, below=1.2em of a1] (b1) {DLL Hijacking\\ Calibre};
+    \node[f2, right=1.6em of b1] (b2) {Sliver\\ reflective};
+    \node[f2, right=1.6em of b2] (b3) {Sliver C2\\ HTTPS};
+    \node[f2, right=1.6em of b3] (b4) {Impacto\\ simulado};
+    \node[left=0.5em of a1, font=\scriptsize\bfseries, color=redteam] {STAGE 1};
+    \node[left=0.5em of b1, font=\scriptsize\bfseries, color=blueteam] {STAGE 2};
+    \draw[->, thick, redteam] (a1.east) -- (a2.west);
+    \draw[->, thick, redteam] (a2.east) -- (a3.west);
+    \draw[->, thick, redteam] (a3.east) -- (a4.west);
+    \draw[->, thick, blueteam] (b1.east) -- (b2.west);
+    \draw[->, thick, blueteam] (b2.east) -- (b3.west);
+    \draw[->, thick, blueteam] (b3.east) -- (b4.west);
+  \end{tikzpicture}%
+  }
+  \par{\scriptsize\color{midgray}Flujo de las dos fases: \textcolor{redteam}{Stage 1} (rojo) · \textcolor{blueteam}{Stage 2} (verde)}
 \end{frame}
 
 % --- S9 · LABORATORIO ---------------------------------------------------------
@@ -55,7 +79,7 @@
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \tagbox{redteam}{INFRAESTRUCTURA ATACANTE (AWS)}
+      \tagbox{redteam}{INFRAESTRUCTURA ATACANTE}
       \begin{itemize}
         \item \textbf{CDN}: entrega de payloads (stage 2)
         \item Servidor \textbf{reverse shell} (desechable)
