@@ -4,6 +4,9 @@
 main*
 !main.tex 
 
+presentacion/presentacion*
+!presentacion/presentacion.tex 
+
 ods_etsinf_latex/latex/ods_etsinf_anexo*
 !ods_etsinf_latex/latex/ods_etsinf_anexo.tex
 

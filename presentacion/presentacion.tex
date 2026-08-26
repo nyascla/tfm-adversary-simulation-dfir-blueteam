@@ -1,0 +1,167 @@
+% ============================================================================
+% PRESENTACIÓN TFM — Defensa
+% "Simulación realista de adversarios como herramienta formativa para DFIR y
+%  Blue Team"
+%
+% Build (Windows, MiKTeX):
+%   cd presentacion
+%   latexmk -pdf -interaction=nonstopmode presentacion.tex
+% (o: pdflatex presentacion.tex  x2)
+%
+% Estructura:
+%   presentacion.tex   — preámbulo, estilo y portada
+%   slides/0X-*.tex    — bloques de diapositivas (31 slides)
+%   assets/            — figuras autocontenidas (copiadas de ../figures)
+%   guion.md           — guion de voz + elemento visual por diapositiva
+%
+% PENDIENTE: rellenar los placeholders de portada (\autorTFM, \directorTFM,
+%            \masterTFM, \fechaTFM) más abajo.
+% ============================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% --- Codificación e idioma --------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\uselanguage{Spanish}
+\languagepath{Spanish}
+
+% --- Paquetes ---------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.misc,calc}
+\usepackage{listings}
+
+% --- Paleta -----------------------------------------------------------------
+\definecolor{ink}{RGB}{18,39,63}        % azul oscuro (texto/títulos)
+\definecolor{accent}{RGB}{0,105,148}    % azul medio (acento)
+\definecolor{redteam}{RGB}{164,38,44}   % rojo atacante
+\definecolor{blueteam}{RGB}{0,121,90}   % verde defensor
+\definecolor{attck}{RGB}{90,60,140}     % violeta ATT&CK
+\definecolor{lightgray}{RGB}{243,245,247}
+\definecolor{midgray}{RGB}{110,118,129}
+
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{footline}{fg=midgray}
+
+% --- Tipografía -------------------------------------------------------------
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% --- Plantilla de título de frame (kicker = sección actual) -----------------
+\setbeamertemplate{frametitle}{%
+  \vskip1.0em
+  {\scriptsize\bfseries\color{accent}\MakeUppercase{\insertsection}\par}
+  \vskip0.15em
+  {\Large\bfseries\insertframetitle\par}
+  \vskip0.3em
+  {\color{accent}\rule{0.18\paperwidth}{1.6pt}\par}
+}
+
+% --- Pie de página ----------------------------------------------------------
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{%
+    \hspace{0.6em}%
+    {\scriptsize\color{midgray}TFM — Simulación de adversarios para DFIR}%
+    \hfill%
+    {\scriptsize\color{midgray}\insertframenumber\,/\,\inserttotalframenumber}%
+    \hspace{0.6em}%
+  }%
+  \vskip0.5em
+}
+
+% --- Limpieza visual --------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\textcolor{accent}{\raisebox{0.15em}{\scriptsize$\blacksquare$}}}
+\setbeamertemplate{itemize subitem}{\textcolor{midgray}{--}}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamercolor{block title}{bg=accent!12,fg=ink}
+\setbeamercolor{block body}{bg=lightgray}
+
+% --- Listings ---------------------------------------------------------------
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{lightgray},
+  frame=single, framerule=0pt, framesep=4pt,
+  breaklines=true, keepspaces=true,
+  commentstyle=\color{midgray}\itshape,
+  keywordstyle=\color{accent}\bfseries,
+  stringstyle=\color{redteam},
+  numbers=none, xleftmargin=6pt
+}
+
+% --- Placeholders de portada (RELLENAR) -------------------------------------
+\newcommand{\autorTFM}{{\color{redteam}\textless AUTOR\textgreater}}
+\newcommand{\directorTFM}{{\color{redteam}\textless DIRECTOR/A\textgreater}}
+\newcommand{\masterTFM}{{\color{redteam}\textless MÁSTER\textgreater}}
+\newcommand{\fechaTFM}{{\color{redteam}\textless FECHA\textgreater}}
+\newcommand{\uniTFM}{Universitat Politècnica de València — ETSINF}
+
+% --- Macros de apoyo --------------------------------------------------------
+% Etiqueta pequeña coloreada (para cabeceras de columnas ATT&CK, etc.)
+\newcommand{\tagbox}[2]{{\setlength{\fboxsep}{3pt}\colorbox{#1}{\textcolor{white}{\scriptsize\bfseries #2}}}}
+% Caja redondeada TikZ para diagramas
+\tikzset{
+  nodo/.style={draw=ink, fill=lightgray, rounded corners=2pt, align=center,
+               font=\scriptsize, inner sep=4pt, text=ink},
+  nodored/.style={nodo, draw=redteam, fill=redteam!8},
+  nodoblue/.style={nodo, draw=blueteam, fill=blueteam!8},
+  nodoattck/.style={nodo, draw=attck, fill=attck!8},
+  flecha/.style={-{Stealth[length=2.5mm]}, thick, draw=ink},
+  flecharoja/.style={flecha, draw=redteam},
+}
+
+\title{Simulación realista de adversarios como herramienta formativa para DFIR y Blue Team}
+\author{\autorTFM}
+\date{\fechaTFM}
+
+\begin{document}
+
+% ============================================================================
+% S1 · PORTADA
+% ============================================================================
+\begingroup
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vspace{2.2em}
+  {\color{accent}\rule{\textwidth}{2pt}\par}
+  \vspace{1.2em}
+  {\LARGE\bfseries\color{ink}
+    Simulación realista de adversarios como\\[2pt]
+    herramienta formativa para DFIR y Blue Team\par}
+  \vspace{1.4em}
+  {\normalsize\color{midgray} Trabajo Fin de Máster — \masterTFM\par}
+  \vspace{2.4em}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      {\small
+        \textbf{Autor:} \autorTFM\\[4pt]
+        \textbf{Director:} \directorTFM\\[4pt]
+        \textbf{Fecha:} \fechaTFM
+      \par}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      {\small\color{midgray}\uniTFM\par}
+    \end{column}
+  \end{columns}
+  \vfill
+  {\color{accent}\rule{\textwidth}{2pt}\par}
+\end{frame}
+\endgroup
+
+% ============================================================================
+\input{slides/01-apertura}
+\input{slides/02-motivacion}
+\input{slides/03-objetivos}
+\input{slides/04-diseno}
+\input{slides/05-incidente}
+\input{slides/06-desarrollo}
+\input{slides/07-resultados}
+\input{slides/08-conclusiones}
+
+\end{document}

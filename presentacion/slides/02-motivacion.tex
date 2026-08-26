@@ -1,0 +1,80 @@
+% ============================================================================
+% BLOQUE 1 — MOTIVACIÓN  (S3–S5)
+% ============================================================================
+\section{Motivación}
+
+% --- S3 · EL PROBLEMA -------------------------------------------------------
+\begin{frame}{El problema: formación fragmentada}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{itemize}
+        \item Técnicas ofensivas enseñadas \textbf{de forma aislada}
+        \item Artefactos forenses \textbf{descontextualizados}, sin el proceso que los generó
+        \item El analista reconoce \textbf{indicadores sueltos}, no la lógica encadenada del ataque
+        \item Resultado: detecta síntomas, \textbf{no razona causas}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.35cm]
+        \node[nodo] (m1) {Módulo:\\inyección};
+        \node[nodo, below=of m1] (m2) {Módulo:\\persistencia};
+        \node[nodo, below=of m2] (m3) {Módulo:\\forense};
+        \node[right=1.1cm of m2, nodoattck, text width=3.1cm] (real) {\textbf{Intrusión real}\\acceso $\rightarrow$ evasión $\rightarrow$ persistencia $\rightarrow$ C2 $\rightarrow$ impacto};
+        \draw[flecharoja, dashed] (m1.east) -- (real.north west);
+        \draw[flecharoja, dashed] (m2.east) -- (real.west);
+        \draw[flecharoja, dashed] (m3.east) -- (real.south west);
+      \end{tikzpicture}
+      \par\vspace{0.6em}
+      {\scriptsize\color{midgray}Recursos parciales vs. cadena de intrusión real}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- S4 · LA PREMISA --------------------------------------------------------
+\begin{frame}{La premisa que vertebra el trabajo}
+  \begin{beamercolorbox}[rounded=true,sep=0.8em]{block body}
+    \centering\normalsize\itshape
+    Un analista que comprende \textbf{cómo} el adversario construye sus
+    herramientas y \textbf{por qué} las encadena está mejor preparado para
+    \textbf{detectarlas, investigarlas y responder}.
+  \end{beamercolorbox}
+  \vspace{1.2em}
+  \begin{itemize}
+    \item Marco: \textbf{simulación de adversarios} con fin \textbf{formativo} (no evaluación de controles)
+    \item El escenario completo ---ataque, documentación y artefactos--- es el recurso didáctico
+    \item El analista practica el incidente \textbf{de principio a fin}, en ambos sentidos
+  \end{itemize}
+  \vspace{0.6em}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm]
+    \node[nodored, text width=3.2cm] (red) {\textbf{Red Team}\\construye y ejecuta el ataque};
+    \node[nodo, right=0.9cm of red, text width=3.2cm] (art) {\textbf{Artefactos}\\RAM, logs, FS, red};
+    \node[nodoblue, right=0.9cm of art, text width=3.2cm] (blue) {\textbf{Blue Team}\\reconstruye y aprende};
+    \draw[flecharoja] (red) -- (art);
+    \draw[flecha, draw=blueteam] (art) -- (blue);
+  \end{tikzpicture}
+  \par\vspace{0.4em}
+  {\scriptsize\itshape\color{accent}…y el ciclo se cierra: comprender al adversario mejora al defensor.}
+\end{frame}
+
+% --- S5 · DIFERENCIACIÓN ----------------------------------------------------
+\begin{frame}{Diferenciación frente a otros recursos formativos}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Pilar 1 — Cobertura integral de la Kill Chain}
+        \small Intrusión completa documentada: BadUSB $\rightarrow$ acciones finales. Cada fase depende de la anterior y condiciona la siguiente.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Pilar 2 — Desarrollo manual de payloads}
+        \small Shellcode en ensamblador, DLL Hijacking desde cero, carga reflectiva sin herramientas automatizadas. Código fuente completo y reproducible.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{1em}
+  \begin{itemize}
+    \item No solo \textit{qué} técnicas usa el adversario: \textbf{cómo se construyen} y \textbf{por qué} en ese orden
+    \item El analista puede \textbf{reproducir, modificar y experimentar} con cada componente
+  \end{itemize}
+\end{frame}

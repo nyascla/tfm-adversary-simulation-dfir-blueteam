@@ -1,0 +1,221 @@
+% ============================================================================
+% BLOQUE 4 — EL INCIDENTE  (S10–S16)
+% Formato fijo por fase: ACCIÓN (rojo) · ATT&CK (violeta) · EVIDENCIA (verde)
+% ============================================================================
+\section{El incidente}
+
+% --- S10 · VISIÓN GLOBAL ------------------------------------------------------
+\begin{frame}{La intrusión completa en la Cyber Kill Chain}
+  \centering
+  \includegraphics[width=\textwidth,height=0.58\textheight,keepaspectratio]{assets/fig-ckc-flow.png}
+  \par\vspace{0.4em}
+  {\small 7 fases · 4 etapas operativas (pre-ataque, Stage 1, Stage 2, impacto) · cada acción mapeada a ATT\&CK}
+\end{frame}
+
+% --- S11 · ENTREGA -------------------------------------------------------------
+\begin{frame}{Entrega — BadUSB como vector de acceso físico}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \tagbox{redteam}{ACCIÓN DEL ATACANTE}
+      \begin{itemize}\small
+        \item Dispositivo BadUSB emula teclado \textbf{HID}
+        \item Inyecta pulsaciones a velocidad de máquina: \texttt{Win+R} $\rightarrow$ \texttt{powershell.exe}
+        \item Sin interacción del usuario; elude filtros de red y bloqueo de almacenamiento USB
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \tagbox{attck}{MITRE ATT\&CK}
+      \begin{itemize}\small
+        \item \textbf{T1091} Replication Through Removable Media
+        \item \textbf{T1674} Input Injection
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \tagbox{blueteam}{EVIDENCIA FORENSE}
+      \begin{itemize}\small
+        \item Event Log \texttt{System} / \texttt{DriverFrameworks}: enumeración del USB
+        \item Sysmon \textbf{EID 1}: \texttt{powershell.exe} hijo de \texttt{explorer.exe}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \begin{beamercolorbox}[rounded=true,sep=0.4em]{block body}
+    \centering\small\itshape
+    Debilidad estructural: el SO no distingue un teclado HID malicioso de uno legítimo.
+  \end{beamercolorbox}
+\end{frame}
+
+% --- S12 · EXPLOTACIÓN (STAGE 1) ------------------------------------------------
+\begin{frame}{Explotación — Stage 1: de contacto físico a control remoto}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \tagbox{redteam}{ACCIÓN DEL ATACANTE}
+      \begin{itemize}\small
+        \item \textbf{Bypass de AMSI} en memoria (reflexión)
+        \item Descarga a \texttt{\$env:TEMP}: nombre GUID \texttt{.tmp} $\rightarrow$ renombrado \texttt{.exe}
+        \item Ejecución oculta (\texttt{-WindowStyle Hidden}) y \textbf{reverse shell} TCP saliente
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \tagbox{attck}{MITRE ATT\&CK}
+      \begin{itemize}\small
+        \item \textbf{T1059.001} PowerShell
+        \item \textbf{T1204.002} Malicious File
+        \item \textbf{T1105} Ingress Tool Transfer
+        \item \textbf{T1021} Remote Services
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \tagbox{blueteam}{EVIDENCIA FORENSE}
+      \begin{itemize}\small
+        \item PowerShell \textbf{EID 4104}: script íntegro (aun ofuscado)
+        \item Sysmon \textbf{EID 1/3}: proceso + conexión saliente
+        \item \textbf{\$MFT}: MACB de creación y renombrado
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \begin{beamercolorbox}[rounded=true,sep=0.4em]{block body}
+    \centering\small\itshape
+    Conexión saliente: atraviesa firewalls perimetrales que bloquearían una entrante.
+  \end{beamercolorbox}
+\end{frame}
+
+% --- S13 · INSTALACIÓN (STAGE 2) --------------------------------------------------
+\begin{frame}{Instalación — Stage 2: DLL Hijacking sobre Calibre}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \tagbox{redteam}{ACCIÓN DEL ATACANTE}
+      \begin{itemize}\small
+        \item Copia de Calibre a una ruta escribible del usuario (\texttt{\%LOCALAPPDATA\%}), presente en el PATH
+        \item DLL original $\rightarrow$ \texttt{calibre-launcher-old.dll}
+        \item DLL maliciosa ocupa el nombre original y actúa de \textbf{proxy}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \tagbox{attck}{MITRE ATT\&CK}
+      \begin{itemize}\small
+        \item \textbf{T1222} File Permissions Modification
+        \item \textbf{T1574.001} DLL Search Order Hijacking
+        \item \textbf{T1036.005} Masquerading
+        \item \textbf{T1105} Ingress Tool Transfer
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \tagbox{blueteam}{EVIDENCIA FORENSE}
+      \begin{itemize}\small
+        \item \textbf{\$MFT}: copia, creación y renombrado (secuencia MACB)
+        \item Sysmon \textbf{EID 11}: creación de la DLL
+        \item Sysmon \textbf{EID 7}: carga en el proceso legítimo
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \begin{beamercolorbox}[rounded=true,sep=0.4em]{block body}
+    \centering\small\itshape
+    El código malicioso hereda la reputación del proceso anfitrión: la app sigue funcionando.
+  \end{beamercolorbox}
+\end{frame}
+
+% --- S14 · PERSISTENCIA ------------------------------------------------------------
+\begin{frame}[fragile]{Persistencia — tarea programada con LOLBins}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \tagbox{redteam}{ACCIÓN DEL ATACANTE}
+      \begin{itemize}\small
+        \item Tarea \texttt{CalibreUpdater} diaria vía \texttt{schtasks}
+        \item Invoca \texttt{calibre-debug.exe} (binario legítimo) $\rightarrow$ recarga la DLL maliciosa
+        \item Camuflada como actualización de software
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \tagbox{attck}{MITRE ATT\&CK}
+      \begin{itemize}\small
+        \item \textbf{T1053} Scheduled Task/Job
+        \item LOLBins: sin binarios adicionales en el sistema
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \tagbox{blueteam}{EVIDENCIA FORENSE}
+      \begin{itemize}\small
+        \item TaskScheduler \textbf{EID 106} (registro), \textbf{200/201} (ejecución)
+        \item XML de la tarea en \texttt{Tasks\textbackslash}
+        \item \$MFT / Sysmon EID 7 en cada reactivación
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \begin{lstlisting}
+schtasks /create /tn "CalibreUpdater" /sc daily /st 09:00
+   /tr "%LOCALAPPDATA%\...\Calibre2\calibre-debug.exe ..."
+  \end{lstlisting}
+\end{frame}
+
+% --- S15 · MANDO Y CONTROL ------------------------------------------------------------
+\begin{frame}{Mando y Control — implante Sliver 100\,\% en memoria}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \tagbox{redteam}{ACCIÓN DEL ATACANTE}
+      \begin{itemize}\small
+        \item La DLL descarga el implante Sliver y lo carga por \textbf{Reflective Loading}
+        \item Sin \texttt{LoadLibrary}, sin tocar disco (\textit{fileless})
+        \item \textbf{Beaconing HTTPS} cifrado, mimetizado con navegación legítima
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \tagbox{attck}{MITRE ATT\&CK}
+      \begin{itemize}\small
+        \item \textbf{T1620} Reflective Code Loading
+        \item \textbf{T1071.001} Web Protocols
+        \item \textbf{T1573} Encrypted Channel
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \tagbox{blueteam}{EVIDENCIA FORENSE}
+      \begin{itemize}\small
+        \item \textbf{Volcado RAM}: región RWX \textit{unbacked} (evidencia principal)
+        \item Sysmon \textbf{EID 3}: beaconing periódico
+        \item \textbf{Suricata}: TLS autofirmado, JA3/JA3S anómalo
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \begin{beamercolorbox}[rounded=true,sep=0.4em]{block body}
+    \centering\small\itshape
+    Invisible a detección basada en archivos: la evidencia vive en memoria y en la red.
+  \end{beamercolorbox}
+\end{frame}
+
+% --- S16 · ACCIONES SOBRE EL OBJETIVO ------------------------------------------------
+\begin{frame}{Acciones sobre el objetivo — impacto simulado controlado}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \tagbox{redteam}{ACCIÓN DEL ATACANTE}
+      \begin{itemize}\small
+        \item Desde Sliver: \textbf{assembly .NET} cargado en memoria (CLR hosting)
+        \item Crea \texttt{desktop\_proof.txt} en el escritorio del usuario
+        \item Simula la fase de impacto de un ransomware \textbf{sin daño real}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \tagbox{attck}{MITRE ATT\&CK}
+      \begin{itemize}\small
+        \item \textbf{T1565} Data Manipulation
+        \item Demuestra: ejecución arbitraria + escritura en disco
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \tagbox{blueteam}{EVIDENCIA FORENSE}
+      \begin{itemize}\small
+        \item Sysmon \textbf{EID 11}: creación del IOC
+        \item Sysmon \textbf{EID 7} / ETW: \textbf{CLR en proceso no-.NET} (anomalía)
+        \item \$MFT + USN Journal
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \begin{beamercolorbox}[rounded=true,sep=0.4em]{block body}
+    \centering\small\itshape
+    Misma capacidad que un cifrado masivo o una exfiltración: el laboratorio lo demuestra sin destruir nada.
+  \end{beamercolorbox}
+\end{frame}

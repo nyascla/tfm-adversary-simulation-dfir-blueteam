@@ -1,0 +1,97 @@
+% ============================================================================
+% BLOQUE 7 — CONCLUSIONES  (S28–S30) + CIERRE (S31)
+% ============================================================================
+\section{Conclusiones}
+
+% --- S28 · CUMPLIMIENTO DE OBJETIVOS ------------------------------------------------
+\begin{frame}{Cumplimiento de objetivos}
+  \centering\small
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\textwidth}{l X l}
+    \toprule
+    & \textbf{Resultado} & \textbf{Estado} \\
+    \midrule
+    \textbf{O1} & 7 fases CKC ejecutadas y documentadas (2 stages, Win11 con Defender/AMSI activos) & \cellcolor{blueteam!15}\textbf{Cumplido} \\
+    \textbf{O2} & Todos los payloads desarrollados desde cero, código publicado y documentado & \cellcolor{blueteam!15}\textbf{Cumplido} \\
+    \textbf{O3} & Corpus completo de artefactos, trazabilidad ATT\&CK validada con herramientas estándar & \cellcolor{blueteam!15}\textbf{Cumplido} \\
+    \textbf{O4} & Documentación dual (incidente + Red Team) como recurso autónomo & \cellcolor{blueteam!15}\textbf{Cumplido} \\
+    \bottomrule
+  \end{tabularx}
+  \vspace{0.8em}
+  \begin{itemize}\small
+    \item Conclusión transversal: el análisis defensivo avanzado exige dominar \textbf{internals} (memoria virtual, formato PE, carga dinámica)
+  \end{itemize}
+\end{frame}
+
+% --- S29 · LIMITACIONES ---------------------------------------------------------------
+\begin{frame}{Limitaciones del trabajo}
+  \begin{itemize}
+    \item \textbf{Syscalls directas/indirectas}: analizadas en la memoria, \textbf{no integradas} en los payloads ejecutados
+    \item \textbf{Evasión validada solo contra Defender/AMSI}: no frente a EDR comerciales (CrowdStrike, SentinelOne, MDE)
+    \item \textbf{Intrusión en una única máquina}: el dominio AD (GOAD-Light) no se explotó
+    \item \textbf{Efectividad pedagógica no medida}: sin validación empírica con analistas reales
+  \end{itemize}
+  \vspace{0.8em}
+  \begin{beamercolorbox}[rounded=true,sep=0.5em]{block body}
+    \centering\small\itshape
+    Las limitaciones delimitan con precisión el punto de partida del trabajo futuro.
+  \end{beamercolorbox}
+\end{frame}
+
+% --- S30 · TRABAJO FUTURO ----------------------------------------------------------------
+\begin{frame}{Trabajo futuro}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \tagbox{accent}{SOFISTICACIÓN OFENSIVA}
+      \begin{itemize}\small
+        \item \textbf{Direct/Indirect Syscalls} en los payloads (evasión de hooks en \texttt{ntdll.dll}, ETW-TI)
+        \item \textbf{BOF/COFF} y post-explotación .NET avanzada (exfiltración, cifrado simulado)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \tagbox{accent}{AMPLIACIÓN DEL ESCENARIO}
+      \begin{itemize}\small
+        \item Explotación del dominio \textbf{AD}: Kerberoasting, Pass-the-Hash/Ticket, abuso de ACLs
+        \item Validación frente a \textbf{EDR comerciales}
+        \item Evaluación empírica con \textbf{analistas reales}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  {\small Cada extensión genera \textbf{nuevos artefactos forenses}: el recurso formativo crece con el escenario.}
+\end{frame}
+
+% --- S31 · CIERRE --------------------------------------------------------------------------
+\section{}
+\begingroup
+\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+  \vspace{3em}
+  {\color{accent}\rule{\textwidth}{2pt}\par}
+  \vspace{1.6em}
+  {\centering\LARGE\bfseries\color{ink} Gracias por su atención\par}
+  \vspace{0.8em}
+  {\centering\normalsize\color{midgray} ¿Preguntas?\par}
+  \vspace{2em}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[draw=midgray, dashed, rounded corners=2pt, minimum size=2.2cm,
+              align=center, font=\scriptsize\color{midgray}] {QR\\código\\GitHub};
+      \end{tikzpicture}
+      \par{\scriptsize Repositorios de código}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[draw=midgray, dashed, rounded corners=2pt, minimum size=2.2cm,
+              align=center, font=\scriptsize\color{midgray}] {QR\\evidencias};
+      \end{tikzpicture}
+      \par{\scriptsize Pack de evidencias del incidente}
+    \end{column}
+  \end{columns}
+  \vfill
+  {\color{accent}\rule{\textwidth}{2pt}\par}
+\end{frame}
+\endgroup

@@ -1,0 +1,69 @@
+% ============================================================================
+% BLOQUE 3 — DISEÑO DEL ESCENARIO  (S7–S9)
+% ============================================================================
+\section{Diseño del escenario}
+
+% --- S7 · MARCOS DE REFERENCIA ----------------------------------------------
+\begin{frame}{Marcos de referencia: CKC + MITRE ATT\&CK}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \tagbox{accent}{CYBER KILL CHAIN}
+      \begin{itemize}
+        \item 7 fases con \textbf{dependencias} claras
+        \item Aporta la \textbf{secuencia cronológica} del ataque
+        \item Cada fase habilita la siguiente
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \tagbox{attck}{MITRE ATT\&CK}
+      \begin{itemize}
+        \item Táctica = \textbf{para qué}; Técnica = \textbf{qué}; Procedimiento = \textbf{cómo}
+        \item Aporta la \textbf{granularidad técnica} de cada acción
+        \item Vocabulario común ofensivo–defensivo
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \begin{beamercolorbox}[rounded=true,sep=0.5em]{block body}
+    \centering\small
+    En la memoria se combinan: \textbf{CKC ordena} la intrusión · \textbf{ATT\&CK clasifica} cada acción · los \textbf{artefactos} evidencian cada técnica.
+  \end{beamercolorbox}
+\end{frame}
+
+% --- S8 · ESCENARIO DE ATAQUE ------------------------------------------------
+\begin{frame}{Escenario: atacante ad hoc en dos etapas}
+  \begin{itemize}
+    \item Atacante \textbf{ad hoc} con fines didácticos (no emula un APT real)
+    \item \textbf{Stage 1:} BadUSB $\rightarrow$ AMSI bypass $\rightarrow$ reverse shell en ensamblador
+    \item \textbf{Stage 2:} DLL Hijacking weaponizado $\rightarrow$ implante Sliver C2 en memoria + persistencia
+  \end{itemize}
+  \vspace{0.4em}
+  \centering
+  \includegraphics[width=0.82\textwidth,height=0.42\textheight,keepaspectratio]{assets/fig-ataque-flow.png}
+  \par{\scriptsize\color{midgray}Actores, infraestructura y flujo de las dos fases del ataque}
+\end{frame}
+
+% --- S9 · LABORATORIO ---------------------------------------------------------
+\begin{frame}{Laboratorio: víctima realista + telemetría completa}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \tagbox{blueteam}{ORGANIZACIÓN VÍCTIMA}
+      \begin{itemize}
+        \item Dominio AD \textbf{GOAD-Light} (contexto corporativo)
+        \item Workstation \textbf{Windows 11} actualizada: Defender, SmartScreen, AMSI
+        \item \textbf{Sysmon} (telemetría endpoint) + \textbf{Suricata} (red)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \tagbox{redteam}{INFRAESTRUCTURA ATACANTE (AWS)}
+      \begin{itemize}
+        \item \textbf{CDN}: entrega de payloads (stage 2)
+        \item Servidor \textbf{reverse shell} (desechable)
+        \item Servidor \textbf{Sliver C2}: HTTPS cifrado, separado del flujo inicial
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \centering\small
+  Adquisición de evidencias con \textbf{KAPE} (\texttt{!SANS\_Triage} + \texttt{EventLogs})
+\end{frame}
