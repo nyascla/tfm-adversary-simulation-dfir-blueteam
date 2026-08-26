@@ -68,10 +68,6 @@ La reproducción emplea la misma topología descrita en la metodología (Figura~
     \item Aplicación legítima \textbf{Calibre} instalada en la víctima: la \acrshort{dll} objetivo (\texttt{calibre-launcher.dll}) se extrae de su directorio de instalación. La entrada de \textit{HijackLibs} confirma su susceptibilidad al secuestro \cite{hijacklibs-calibre-launcher}.
 \end{itemize}
 
-\subsection*{Software del lado analista (verificación)}
-
-KAPE para la triaje de artefactos, Volatility~3 para el volcado de memoria, EvtxECmd/PECmd para registros y Prefetch, y Wireshark/Suricata para las capturas de red (véase la Sección~\ref{sec:verificacion-reproduccion}).
-
 \subsection*{Tiempos estimados}
 
 Con el entorno ya desplegado, los tiempos orientativos por fase son: \textbf{Fase 1} $\approx$ 30\,min (el grueso es la compilación y prueba del \textit{shellcode}), \textbf{Fase 2} $\approx$ 45--60\,min (instalación de Sliver incluida), \textbf{Fase 3} $\approx$ 15\,min.
@@ -271,56 +267,3 @@ sliver (BEACON) > execute-assembly /ruta/al/CreateFile.exe
 \end{enumerate}
 
 \textbf{IOC de cierre:} la presencia de \texttt{desktop\_proof.txt} en el escritorio demuestra la cadena completa ---acceso físico $\rightarrow$ \textit{reverse shell} $\rightarrow$ implante \acrshort{c2} en memoria $\rightarrow$ ejecución arbitraria---. La evidencia forense del paso: Sysmon EID~11 (creación del fichero), Sysmon EID~7 (carga de las bibliotecas del \acrshort{clr} en un proceso no nativo .NET) y las marcas del \$MFT/USN Journal sobre el escritorio del usuario.
-
-% =============================================================================
-
-\section{Verificación y trazabilidad}
-\label{sec:verificacion-reproduccion}
-
-Cada paso de la reproducción deja un rastro comprobable. La Tabla~\ref{tab:verificacion} resume cómo verificar, paso a paso, que cada fase quedó registrada, con la técnica MITRE ATT\&CK ejecutada, el artefacto o evento que la confirma y la herramienta forense empleada para observarlo.
-
-\begin{table}[H]
-    \centering
-    \caption{Verificación paso a paso: técnica, artefacto/evento y herramienta de comprobación}
-    \label{tab:verificacion}
-    \renewcommand{\arraystretch}{1.35}
-    \small
-    \begin{tabularx}{\textwidth}{|p{3.1cm}|p{3.5cm}|L|p{3.1cm}|}
-        \hline
-        \multicolumn{4}{|c|}{\cellcolor{blue!15}\bfseries Trazabilidad de la reproducción} \\ \hline
-        \textbf{Paso} & \textbf{Técnica MITRE ATT\&CK} & \textbf{EventID / artefacto} & \textbf{Herramienta} \\ \hline
-        Conexión del \textit{BadUSB} & Replication Through Removable Media (T1091); Input Injection (T1674) & Event Log \texttt{System} y \texttt{DriverFrameworks-UserMode} (enumeración USB); Sysmon EID~1 (\texttt{powershell.exe} hijo de \texttt{explorer.exe}) & EvtxECmd \\ \hline
-        \textit{Bypass} de \acrshort{amsi} y \textit{script} inicial & PowerShell (T1059.001) & PowerShell \textit{Operational} EID~4104 (\textit{script} íntegro, aunque estuviera ofuscado) & EvtxECmd \\ \hline
-        Descarga del \textit{payload} en \texttt{\$env:TEMP} & Ingress Tool Transfer (T1105) & Marcas MACB del \$MFT; Sysmon EID~11/1 & KAPE + MFTECmd; EvtxECmd \\ \hline
-        \textit{Reverse shell} & Remote Services (T1021) & Sysmon EID~3 (TCP saliente a \texttt{<IP\_ATACANTE>}); conexión en la captura & Wireshark / Suricata \\ \hline
-        Copia de Calibre y plantado de la \acrshort{dll} & DLL Search Order Hijacking (T1574.001); Masquerading (T1036.005) & \$MFT (copia, creación y renombrado); Sysmon EID~11 & KAPE + MFTECmd; EvtxECmd \\ \hline
-        Tarea programada \texttt{CalibreUpdater} & Scheduled Task/Job (T1053) & TaskScheduler \textit{Operational} EID~106 (registro) y 200/201 (ejecución) & EvtxECmd \\ \hline
-        Carga reflectiva y \textit{beacon} \acrshort{c2} & Reflective Code Loading (T1620); Web Protocols (T1071.001); Encrypted Channel (T1573) & Sysmon EID~7 + EID~3 con patrón de \textit{beaconing}; regiones RWX \textit{unbacked} en el volcado de RAM; alertas JA3/certificados en Suricata & Volatility~3 (\texttt{malfind}); Wireshark / Suricata \\ \hline
-        \textit{Assembly} .NET y fichero indicador & Data Manipulation (T1565) & Sysmon EID~11 (\texttt{desktop\_proof.txt}); Sysmon EID~7 (carga del \acrshort{clr}); \$MFT/USN Journal & EvtxECmd; Volatility~3 \\ \hline
-    \end{tabularx}
-\end{table}
-
-Una comprobación rápida de fin de ejercicio: la \textit{kill chain} se considera completada si coexisten el fichero \texttt{desktop\_proof.txt} en el escritorio, la tarea \texttt{CalibreUpdater} registrada y el patrón de \textit{beaconing} hacia \texttt{<IP\_C2>} en las capturas de red.
-
-% =============================================================================
-
-\section{Solución de problemas}
-\label{sec:troubleshooting}
-
-Fallos habituales durante la reproducción y su resolución:
-
-\begin{itemize}
-    \item \textbf{\acrshort{amsi} detecta el \textit{bypass} o el \textit{script} se cierra al instante.} El parcheo directo de \texttt{AmsiScanBuffer} está firmado por Defender en versiones recientes. Se usa la variante por reflexión (\texttt{amsiInitFailed}) \cite{amsi-bypass-reflection}, siempre en una sesión de PowerShell nueva; para confirmar que el \textit{bypass} está activo basta intentar imprimir una cadena canaria tipo \texttt{amsiutils}: si AMSI no bloquea, el parche funcionó.
-
-    \item \textbf{La aplicación no carga la \acrshort{dll} maliciosa.} La regla de oro del \textit{side loading}: la \acrshort{dll} debe residir en \emph{el mismo directorio} que el ejecutable que la importa. En \texttt{Program Files} no hay permisos de escritura, de ahí el \texttt{robocopy} a \texttt{\%LOCALAPPDATA\%}. Comprobar además que el ejecutable lanzado es el de la carpeta copiada, no el original.
-
-    \item \textbf{La aplicación arranca rota o no arranca tras el \textit{hijack}.} Falta el renombrado: la \acrshort{dll} legítima debe llamarse exactamente \texttt{calibre-launcher-old.dll}, porque los \textit{forwarders} del \texttt{.def} apuntan a ese nombre. Si el nombre no coincide, el \textit{proxying} falla y la aplicación se rompe, delatando la manipulación.
-
-    \item \textbf{Defender bloquea el ejecutable del Stage~1 en disco.} El \texttt{reverse\_shell.exe} es el eslabón más frágil por diseño (toca disco deliberadamente). Verificar que el \textit{bypass} de \acrshort{amsi} se aplicó \emph{antes} de la descarga y que el \textit{script} no se ejecutó en una consola con políticas reforzadas. El Stage~2, al ser \textit{fileless} (carga reflectiva del implante), no sufre esta limitación.
-
-    \item \textbf{La \textit{shell} o el \textit{beacon} no llegan.} Ambas conexiones son salientes: revisar el \textit{firewall} de salida de la víctima, que el \textit{listener} escuche en \texttt{0.0.0.0} (no en \texttt{127.0.0.1}) y que los marcadores \texttt{<IP\_*>}/\texttt{<PUERTO\_*>} se hayan sustituido en \emph{todos} los puntos: \texttt{IP\_LOCAL} del \textit{shellcode}, \texttt{--lhost/--lport} del \texttt{build.py} y \texttt{--http} del \texttt{generate} de Sliver.
-
-    \item \textbf{El \textit{shellcode} revienta de forma silenciosa al ejecutarse.} Casi siempre es la ABI de x64: pila desalineada (\texttt{RSP mod 16 = 0} antes de cada \texttt{call}) o \textit{shadow space} de 32 bytes no reservado. El \textit{debugger} apuntará a un \textit{crash} dentro de una API de Windows, no en el propio \textit{shellcode}.
-
-    \item \textbf{El \textit{beacon} no aparece de inmediato en Sliver.} El \textit{check-in} respeta el intervalo de \textit{beaconing} configurado en el \texttt{generate}: esperar al menos un ciclo completo antes de diagnosticar un fallo. La presencia de conexiones periódicas en Sysmon EID~3 confirma que el implante está vivo aunque la consola no lo muestre todavía.
-\end{itemize}
