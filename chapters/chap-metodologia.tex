@@ -146,7 +146,7 @@ Los artefactos recopilados incluyen un volcado de la memoria RAM de la estación
 
 La adquisición se ha realizado con \textbf{KAPE} \cite{kape-targets}, empleando dos \textit{Targets} (ficheros \texttt{.tkape} que definen qué artefactos recolectar y desde qué rutas): \texttt{!SANS\_Triage} \cite{sans_triage_kape}, que cubre la mayoría de artefactos de triaje forense, y \texttt{EventLogs} \cite{eventlogs_kape}, que complementa la recopilación de registros de eventos del sistema.
 
-\subsection{Vista previa: Reproducción de la cadena de ataque}
+\subsection{Reproducción de la cadena de ataque}
 \label{sec:preview-reproduccion}
 
 Además de la documentación del incidente y de las evidencias forenses, este trabajo publica el \textbf{código ofensivo completo} del escenario en repositorios públicos de GitHub, de modo que el lector no se limite a leer el ataque, sino que pueda ejecutarlo y experimentar con él en su propio laboratorio:
@@ -156,10 +156,7 @@ Además de la documentación del incidente y de las evidencias forenses, este tr
     \item \textbf{dll-hijack-toolkit} (\url{https://github.com/nyascla/dll-hijack-toolkit}): toolkit que convierte cualquier \acrshort{dll} legítima vulnerable en una \acrshort{dll} proxy/stager con un único comando, regenerando el Stage~2 del ataque \cite{dll-hijack-toolkit}.
 \end{itemize}
 
-A partir de estos dos repositorios, el Capítulo~\ref{chap:reproduccion} guía la reconstrucción completa de la intrusión en tres fases: obtención de la \textit{reverse shell} mediante BadUSB, despliegue del implante de Sliver mediante \textit{\acrshort{dll} Hijacking} y, por último, la prueba de éxito final con un \textit{assembly} .NET ejecutado desde el implante. Cada paso queda cruzado en una \textit{tabla maestra} con el repositorio y comando que lo materializa y con el artefacto forense que lo confirma en la víctima, cerrando el puente entre la ejecución práctica del ataque y su posterior análisis.
-
-\medskip
-\noindent\textbf{Nota de uso responsable.} Todo el material de reproducción está pensado para ejecutarse \emph{exclusivamente} en un entorno de laboratorio controlado, aislado y desechable. La prueba de impacto final es una PoC no destructiva y los valores sensibles de la operación real aparecen saneados.
+A partir de estos dos repositorios, el Capítulo~\ref{chap:reproduccion} guía la reconstrucción completa de la intrusión en tres fases: obtención de la \textit{reverse shell} mediante BadUSB, despliegue del implante de Sliver mediante \textit{\acrshort{dll} Hijacking} y, por último, la prueba de éxito final con un \textit{assembly} .NET ejecutado desde el implante.
 
 \subsection{Cómo utilizar este recurso}
 
