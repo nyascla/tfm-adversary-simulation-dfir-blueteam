@@ -5,7 +5,7 @@
 
 \section{MITRE ATT\&CK}
 
-MITRE ATT\&CK es una base de conocimiento pública y de acceso abierto que cataloga el comportamiento real de adversarios en intrusiones documentadas. A diferencia de las taxonomías de vulnerabilidades (como CVE) o las clasificaciones de malware por familias, ATT\&CK se centra en describir \textit{qué hace} el atacante una vez dentro de un sistema, no en \textit{cómo entró} ni en \textit{qué herramienta usó}. Esto lo convierte en el marco de referencia estándar tanto para la simulación de adversarios como para la detección y el análisis forense, ya que proporciona un vocabulario común que conecta directamente las acciones ofensivas con las estrategias defensivas.
+MITRE ATT\&CK es una base de conocimiento pública y de acceso abierto que cataloga el comportamiento real de adversarios en intrusiones documentadas \cite{mitre_attack}. A diferencia de las taxonomías de vulnerabilidades (como CVE) o las clasificaciones de malware por familias, ATT\&CK se centra en describir \textit{qué hace} el atacante una vez dentro de un sistema, no en \textit{cómo entró} ni en \textit{qué herramienta usó}. Esto lo convierte en el marco de referencia estándar tanto para la simulación de adversarios como para la detección y el análisis forense, ya que proporciona un vocabulario común que conecta directamente las acciones ofensivas con las estrategias defensivas.
 
 Su estructura se organiza en tres niveles de abstracción jerárquicos:
 
@@ -21,7 +21,7 @@ Este modelo jerárquico ---táctica, técnica, procedimiento--- es el que estruc
 
 \section{Cyber Kill Chain (CKC)}
 
-La \textit{Cyber Kill Chain}, desarrollada por Lockheed Martin, modela las fases operativas que un adversario debe completar para ejecutar una intrusión con éxito. Su valor reside en que impone una secuencia lógica sobre el ataque: cada fase depende del éxito de la anterior y habilita la siguiente. Esto permite al analista comprender la intrusión como un proceso encadenado con dependencias claras, no como una colección de eventos aislados, y al defensor identificar puntos de interrupción en cada fase.
+La \textit{Cyber Kill Chain}, desarrollada por Lockheed Martin \cite{hutchins_cyber_kill_chain}, modela las fases operativas que un adversario debe completar para ejecutar una intrusión con éxito. Su valor reside en que impone una secuencia lógica sobre el ataque: cada fase depende del éxito de la anterior y habilita la siguiente. Esto permite al analista comprender la intrusión como un proceso encadenado con dependencias claras, no como una colección de eventos aislados, y al defensor identificar puntos de interrupción en cada fase.
 
 El modelo define siete fases:
 
@@ -47,7 +47,7 @@ En este trabajo, aunque no se emula un adversario real sino que se diseña un at
 
 \section{Windows Internals}
 
-Las técnicas ofensivas empleadas en este trabajo ---inyección de código en memoria, carga reflectiva de bibliotecas, resolución dinámica de funciones mediante el \acrshort{peb}, manipulación del orden de carga de \acrshort{dll}s--- operan directamente sobre las estructuras internas del sistema operativo Windows. Para comprenderlas, y para interpretar los artefactos forenses que generan, es imprescindible conocer cómo Windows organiza los procesos, gestiona la carga de ejecutables y separa los niveles de privilegio de ejecución.
+Las técnicas ofensivas empleadas en este trabajo ---inyección de código en memoria, carga reflectiva de bibliotecas, resolución dinámica de funciones mediante el \acrshort{peb}, manipulación del orden de carga de \acrshort{dll}s--- operan directamente sobre las estructuras internas del sistema operativo Windows. Para comprenderlas, y para interpretar los artefactos forenses que generan, es imprescindible conocer cómo Windows organiza los procesos, gestiona la carga de ejecutables y separa los niveles de privilegio de ejecución; el tratamiento sistemático de estos conceptos puede consultarse en \cite{russinovich_windows_internals}.
 
 Esta sección presenta los conceptos clave de la arquitectura interna de Windows que sustentan directamente las técnicas descritas en los capítulos posteriores. Cada subsección se justifica por su uso concreto en el trabajo: el \acrshort{peb} y su lista de módulos son la base del \textit{runtime linking} del shellcode; el formato \acrshort{pe} es imprescindible para el \textit{Reflective Loader} y el \textit{DLL Proxying}; el orden de búsqueda de \acrshort{dll}s fundamenta el \textit{DLL Hijacking}; y la separación entre \textit{User Mode} y \textit{Kernel Mode} es el contexto necesario para entender la evasión de \acrshort{edr} mediante syscalls directas. Su objetivo es proporcionar únicamente la base teórica necesaria para que las explicaciones técnicas del Capítulo~\ref{chap:red-team} y el análisis forense del Capítulo~\ref{chap:incidente} resulten comprensibles sin experiencia previa en \textit{internals} de Windows.
 
