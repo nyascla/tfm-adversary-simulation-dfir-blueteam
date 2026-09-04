@@ -25,7 +25,7 @@ En la segunda fase, el adversario despliega su componente principal, diseñado p
 
 \section{Descripción técnica de la simulación}
 
-A nivel técnico, el incidente simulado se estructura en dos fases diferenciadas que reflejan la progresión del compromiso y la complejidad creciente del ataque.
+A nivel técnico, el incidente simulado se estructura en dos fases diferenciadas que reflejan la progresión del compromiso y la complejidad creciente del ataque. La Figura~\ref{fig:ataque} muestra una visión general del escenario: los actores, la infraestructura desplegada y el flujo entre ambas fases.
 
 \begin{figure}[H]
     \centering
@@ -48,8 +48,8 @@ La combinación de ambas fases permite modelar un escenario realista de intrusi�
 
 Para estructurar este proceso, el trabajo se organiza en dos subsecciones complementarias:
 
-\subsection{El Incidente: Reconstrucción del Ataque a través de la Cyber Kill Chain y MITRE ATT\&CK \ref{chap:incidente}}
-En este capítulo se describe de forma secuencial la actividad del atacante, incluyendo sus objetivos, las técnicas MITRE ATT\&CK asociadas y las evidencias donde pueden observarse.
+\subsection{El Incidente: Reconstrucción del Ataque a través de la Cyber Kill Chain y MITRE ATT\&CK}
+En el Capítulo~\ref{chap:incidente} se describe de forma secuencial la actividad del atacante, incluyendo sus objetivos, las técnicas MITRE ATT\&CK asociadas y las evidencias donde pueden observarse.
 
 \subsubsection{Indice de fases del ataque} \label{sec:indice-fases-ataque}
 
@@ -76,7 +76,7 @@ En este capítulo se describe de forma secuencial la actividad del atacante, inc
     Ejecución del componente malicioso desde el implante en memoria (.NET), realizando una acción final controlada consistente en la creación de un fichero en el escritorio del usuario como indicador de compromiso, simulando el impacto de una fase de ransomware sin ejecutar operaciones destructivas.
 \end{itemize}
 
-No se trata de una investigación completa, sino de una referencia estructurada que ayuda a entender cómo se manifiestan las técnicas del atacante en el sistema comprometido.
+No se trata de una investigación completa, sino de una referencia estructurada que ayuda a entender cómo se manifiestan las técnicas del atacante en el sistema comprometido. La Figura~\ref{fig:ckc-flow} presenta el mapeo completo de la intrusión a lo largo de las siete fases de la Cyber Kill Chain.
 
 \begin{figure}[H]
     \centering
@@ -85,8 +85,8 @@ No se trata de una investigación completa, sino de una referencia estructurada 
     \label{fig:ckc-flow}
 \end{figure}
 
-\subsection{El Incidente: Perspectiva del Atacante --- Desarrollo de Payloads y Decisiones Técnicas \ref{chap:red-team}}
-Este capítulo ofrece una visión complementaria desde la perspectiva del atacante, describiendo el desarrollo técnico de las herramientas, técnicas y procedimientos empleados durante la simulación del ataque. Se profundiza en las decisiones de diseño, las implementaciones realizadas y los mecanismos utilizados para maximizar el sigilo y la eficacia de la intrusión.
+\subsection{El Incidente: Perspectiva del Atacante --- Desarrollo de Payloads y Decisiones Técnicas}
+El Capítulo~\ref{chap:red-team} ofrece una visión complementaria desde la perspectiva del atacante, describiendo el desarrollo técnico de las herramientas, técnicas y procedimientos empleados durante la simulación del ataque. Se profundiza en las decisiones de diseño, las implementaciones realizadas y los mecanismos utilizados para maximizar el sigilo y la eficacia de la intrusión.
 
 \subsubsection{Índice de contenidos}
 
