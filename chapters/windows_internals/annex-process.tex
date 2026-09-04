@@ -110,12 +110,7 @@ El procedimiento estándar para recorrer el \acrshort{peb} y obtener la base de 
     \item Si no coincide, avanzar al siguiente elemento de la lista (offset \texttt{0x00} de \texttt{\_LDR\_DATA\_TABLE\_ENTRY}).
 \end{enumerate}
 
-Implementaciones prácticas de esta técnica en ensamblador, desarrolladas para este proyecto, están disponibles tanto para \textbf{x64} como para \textbf{x86}:
-
-\begin{itemize}
-    \item Versión x64: \cite{nyascla_get_module_handle_x64}
-    \item Versión x86: \cite{nyascla_get_module_handle_x86}
-\end{itemize}
+Para este proyecto se han desarrollado implementaciones propias de esta técnica en ensamblador, disponibles tanto en su variante x64 \cite{nyascla_get_module_handle_x64} como en su variante x86 \cite{nyascla_get_module_handle_x86}, publicadas en el repositorio del trabajo.
 
 \subsubsection{Secciones de un proceso}
 
@@ -157,7 +152,7 @@ Al iniciar, Windows lanza una serie de procesos fundamentales para gestionar tod
 La genealogía de procesos muestra la jerarquía padre-hijo desde el arranque del sistema hasta el inicio de sesión. Conocerla es fundamental para el análisis forense del Capítulo~\ref{chap:incidente}: detectar comportamientos anómalos requiere saber qué relaciones padre-hijo son normales en Windows. Por ejemplo, un \texttt{powershell.exe} lanzado por el programador de tareas (\texttt{taskhostw.exe}) puede ser legítimo o puede ser la señal del mecanismo de persistencia mediante LOLBins analizado en el incidente.
 
 \vspace{1em}
-\noindent Una genealogía típica de procesos en Windows se representa a continuación:
+\noindent Una genealogía típica de procesos en Windows, desde el arranque del sistema hasta el inicio de sesión, se representa en la Figura~\ref{fig:win-process-genealogy}.
 
 \begin{figure}[H]
     \centering
