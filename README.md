@@ -1,19 +1,30 @@
 # tfm-adversary-simulation-dfir-blueteam
 
 ## Build
+
+### Requisitos (Arch/Omarchy)
 ```
-sudo apt install latexmk texlive-latex-extra texlive-lang-spanish
-latexmk --version
+sudo pacman -S --needed texlive-basic texlive-latexrecommended texlive-latexextra \
+  texlive-fontsrecommended texlive-bibtexextra texlive-langspanish \
+  texlive-plaingeneric texlive-publishers biber
 ```
+> `texlive-plaingeneric` provee `tracklang.sty` (glosarios) y `texlive-publishers` provee `IEEEtran.bst` (bibliografía).
+> `latexmk` viene en `texlive-binextra`.
+
+### Compilar
+```bash
+# 1) Anexo ODS (gitignoreado; main.tex lo incluye vía \includepdf)
+latexmk -pdf -interaction=nonstopmode -halt-on-error ods_etsinf_anexo.tex   # en ods_etsinf_latex/latex/
+
+# 2) Memoria
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+```
+`latexmk` resuelve automáticamente bibtex + glosarios + refs. Si un intento previo falló, limpiar antes: `latexmk -c main.tex`.
+
+Resultado: `main.pdf` (102 páginas).
 
 ## Atajos
 
 `Ctr + Alt + j` muestra el codigo del .tex en el pdf
 
 ---
-
-1. Memoria formato PDF (NO incluir portada)
-1. Un anexo sobre la relación de tu trabajo con los ODS (OBJETIVOS DE DESARROLLO SOSTENIBLE).
-    - TFM: https://www.upv.es/entidades/etsinf/trabajo-fin-de-master/  en el apartado Guías y recomendaciones TFM
-1. Informe TURNITIN (Archivo denominado Vista Actual,en él figura el tanto por ciento de originalidad)
-1. DNI (en vigor por ambas caras) formato PDF
