@@ -1,15 +1,3 @@
-# Guion de la defensa — TFM
-
-**Simulación realista de adversarios como herramienta formativa para DFIR y Blue Team**
-
-Guion diapositiva a diapositiva. Para cada una: contenido en pantalla (bullets), qué decir en voz alta (guion) y elemento visual. El tribunal ya ha leído la memoria: el guion evita reexplicar teoría y se centra en decisiones, resultados y valor añadido.
-
-Compilación de la presentación:
-
-```
-cd presentacion
-latexmk -pdf presentacion.tex     # o: pdflatex presentacion.tex (x2)
-```
 
 ---
 
@@ -18,7 +6,8 @@ latexmk -pdf presentacion.tex     # o: pdflatex presentacion.tex (x2)
 **Pantalla:** título, autor, director, máster, fecha (placeholders `<AUTOR>`, `<DIRECTOR/A>`, `<MÁSTER>`, `<FECHA>` — rellenar en `presentacion.tex`).
 
 **Guion:**
-> Buenas, gracias por estar aquí. Presento mi Trabajo de Fin de Máster: una simulación realista de adversario diseñada como herramienta de formación para analistas DFIR y Blue Team. La idea central: para defender bien hay que entender cómo ataca el adversario — y eso es exactamente lo que este trabajo pone en manos del analista.
+> presentacion
+> decir el nombre del trabajo
 
 **Visual:** portada limpia, sin imagen. Sobriedad.
 
@@ -29,7 +18,14 @@ latexmk -pdf presentacion.tex     # o: pdflatex presentacion.tex (x2)
 **Bullets:** 7 bloques (motivación → objetivos → diseño → incidente → desarrollo → resultados → conclusiones).
 
 **Guion:**
-> Estructura de la defensa: primero el porqué —el problema formativo que motiva el trabajo—, luego los objetivos, el diseño del escenario y, como núcleo, dos bloques: el incidente reconstruido fase a fase con su trazabilidad forense, y el desarrollo ofensivo de cada payload. Cierro con resultados, limitaciones y trabajo futuro.
+> el porqué: la necesidad objetivo y las versiones previas y como nace el trabajo
+> luego los objetivos: objetivos definidos
+> el diseño del escenario
+>como núcleo dos bloques, 
+    > el incidente reconstruido fase a fase con su trazabilidad forense
+    > el desarrollo ofensivo de cada payload. 
+> Cierro con resultados, 
+> limitaciones y trabajo futuro.
 
 **Visual:** índice numerado en dos columnas.
 
@@ -40,7 +36,10 @@ latexmk -pdf presentacion.tex     # o: pdflatex presentacion.tex (x2)
 **Bullets:** técnicas aisladas / artefactos descontextualizados / IOCs sin lógica / síntomas, no causas.
 
 **Guion:**
-> El punto de partida es un problema estructural de la formación en ciberseguridad: los recursos enseñan técnicas por separado —un módulo de inyección, otro de persistencia, otro de forense— o entregan artefactos ya generados sin mostrar el ataque que los produjo. El analista así formado reconoce indicadores sueltos, pero no entiende la cadena que los conecta. Y en un incidente real, lo que importa es precisamente esa cadena.
+> Nace de una necesidad personal que vi en mi entorno laboral
+> en un incidente lo mas importante es entender la cadena
+> compresencion pacial de las tecnicas
+> no se puede aprender sin una experimentacion real
 
 **Visual:** diagrama TikZ — módulos sueltos vs. cadena de intrusión real.
 
