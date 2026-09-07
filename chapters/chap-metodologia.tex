@@ -142,7 +142,18 @@ El conjunto completo de evidencias forenses del incidente está disponible en el
 \href{https://drive.google.com/drive/folders/18eekh9kx51psuuTZ_nHl3NHEQLJb7zRV?usp=drive_link}{\textbf{Carpeta de evidencias del incidente}}
 \end{center}
 
-Los artefactos recopilados incluyen un volcado de la memoria RAM de la estación de trabajo comprometida, los registros de eventos del sistema (PowerShell, Sysmon, Security, TaskScheduler), artefactos del sistema de archivos (\$MFT, Prefetch, Amcache) y las capturas de tráfico de red generadas por Suricata.
+Los artefactos recopilados se organizan en la carpeta de evidencias atendiendo a su naturaleza, de modo que el analista pueda localizar cada pieza de forma inmediata:
+
+\begin{itemize}
+    \item \textbf{Registros de eventos}: logs de Windows que documentan la actividad de la intrusión fase a fase, incluyendo la creación de procesos, las conexiones de red, la carga de bibliotecas, el contenido de los \textit{scripts} ejecutados por PowerShell y el registro de las tareas programadas.
+    \item \textbf{Artefactos del sistema de archivos}: la tabla de ficheros del sistema (\$MFT), la base de datos \texttt{Amcache} y el directorio \texttt{prefetch}, que permiten reconstruir la actividad y la ejecución de los binarios en el sistema.
+    \item \textbf{Registro de Windows}: volcado de las claves principales del sistema y del usuario comprometido, útiles para identificar persistencia y configuración.
+    \item \textbf{Volcado de memoria RAM}: la memoria de la estación de trabajo comprometida, que contiene el implante malicioso cargado en memoria y el código .NET inyectado.
+    \item \textbf{Indicadores de compromiso}: los binarios y ficheros del ataque (el \textit{payload} de la \textit{reverse shell}, las \acrshort{dll}s de Calibre y el fichero indicador de compromiso).
+    \item \textbf{Capturas de tráfico de red}: la comunicación del implante con el servidor de mando y control, la \textit{reverse shell} y las descargas de los \textit{payloads}.
+\end{itemize}
+
+Para facilitar su consulta, la carpeta se organiza en subcarpetas temáticas indexadas mediante un \texttt{README.md} en la raíz, que relaciona cada subcarpeta con la fase de la \acrshort{ckc} a la que pertenecen sus artefactos y orienta sobre cómo analizarlos.
 
 La adquisición se ha realizado con \textbf{KAPE} \cite{kape-targets}, empleando dos \textit{Targets} (ficheros \texttt{.tkape} que definen qué artefactos recolectar y desde qué rutas): \texttt{!SANS\_Triage} \cite{sans_triage_kape}, que cubre la mayoría de artefactos de triaje forense, y \texttt{EventLogs} \cite{eventlogs_kape}, que complementa la recopilación de registros de eventos del sistema.
 

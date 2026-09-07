@@ -54,9 +54,25 @@ A lo largo de la ejecución controlada de la cadena de intrusión (\textit{Cyber
     \item \textbf{Acciones sobre el Objetivo:} Registro en el MFT y USN Journal de la creación del fichero indicador de compromiso en el escritorio del usuario, simulando el impacto final de un ransomware sin comprometer la integridad del sistema.
 \end{itemize}
 
-\subsection{Validación de Detectabilidad y Trazabilidad}
+Todo el material del trabajo se distribuye en dos canales complementarios. Por un lado, los repositorios de GitHub descritos en el Capítulo~\ref{chap:reproduccion} contienen el código ofensivo de la cadena de ataque, de modo que el lector pueda reconstruirla en su propio laboratorio. Por otro lado, la carpeta de Google Drive compartida \href{https://drive.google.com/drive/folders/18eekh9kx51psuuTZ_nHl3NHEQLJb7zRV?usp=drive_link}{\textbf{Carpeta de evidencias del incidente}} reúne el corpus completo de evidencias generadas durante la simulación, permitiendo abordar el caso de análisis de forma autónoma. Concretamente, la carpeta incluye:
 
-Se ha verificado experimentalmente que la totalidad de los artefactos generados son detectables y analizables utilizando herramientas forenses estándar de la industria (tales como Volatility 3, EvtxECmd, PECmd y Wireshark). Se ha establecido una trazabilidad directa bidireccional entre las acciones ofensivas ejecutadas por el Red Team y los rastros digitales identificados por el Blue Team, confirmando la validez del laboratorio como recurso pedagógico.
+\begin{itemize}
+    \item \textbf{Volcado de memoria RAM} de la estación de trabajo comprometida, para el análisis de procesos activos, módulos inyectados y regiones de memoria sin respaldo en disco.
+    \item \textbf{Registros de eventos} del sistema (PowerShell, Sysmon, TaskScheduler, Security), que documentan la actividad de la intrusión fase a fase.
+    \item \textbf{Artefactos del sistema de archivos} (\$MFT, Prefetch, Amcache), que permiten la reconstrucción temporal y de actividad sobre el sistema comprometido.
+    \item \textbf{Capturas de tráfico de red} generadas por Suricata, que evidencian las comunicaciones del implante con la infraestructura \acrshort{c2}.
+\end{itemize}
+
+Para facilitar su consulta, la carpeta se organiza en subcarpetas temáticas (Figura~\ref{fig:drive-files}): registros de eventos (\texttt{01-event-logs}), sistema de archivos (\texttt{02-filesystem}), registro de Windows (\texttt{03-registry}), indicadores de compromiso (\texttt{04-IOCs}), volcado de memoria (\texttt{05-memory}) y tráfico de red (\texttt{06-network}). Un \texttt{README.md} en la raíz actúa como índice, relacionando cada subcarpeta con la fase de la \acrshort{ckc} a la que pertenecen sus artefactos y sugiriendo la herramienta de análisis adecuada (\texttt{MFTECmd}, \texttt{EvtxECmd}, \texttt{PECmd}, Volatility~3 o \texttt{Wireshark}/\texttt{tshark}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/fig-drive-files.png}
+    \caption{Estructura de la carpeta de evidencias del incidente, organizada en subcarpetas temáticas accesibles desde la carpeta compartida de Google Drive.}
+    \label{fig:drive-files}
+\end{figure}
+
+Con este material, el analista puede resolver el incidente únicamente a partir de las evidencias o, si necesita orientación, apoyarse en la documentación del trabajo para verificar su proceso de análisis.
 
 \subsection{Escenario Reproducible: Herramientas de Creación de Payloads}
 
