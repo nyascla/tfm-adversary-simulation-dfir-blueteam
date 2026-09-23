@@ -23,21 +23,6 @@
   \end{itemize}
 \end{frame}
 
-% --- S29 · LIMITACIONES ---------------------------------------------------------------
-\begin{frame}{Limitaciones del trabajo}
-  \begin{itemize}
-    \item \textbf{Syscalls directas/indirectas}: analizadas en la memoria, \textbf{no integradas} en los payloads ejecutados
-    \item \textbf{Evasión validada solo contra Defender/AMSI}: no frente a EDR comerciales (CrowdStrike, SentinelOne, MDE)
-    \item \textbf{Intrusión en una única máquina}: el dominio AD (GOAD-Light) no se explotó
-    \item \textbf{Efectividad pedagógica no medida}: sin validación empírica con analistas reales
-  \end{itemize}
-  \vspace{0.8em}
-  \begin{beamercolorbox}[rounded=true,sep=0.5em]{block body}
-    \centering\small\itshape
-    Las limitaciones delimitan con precisión el punto de partida del trabajo futuro.
-  \end{beamercolorbox}
-\end{frame}
-
 % --- S30 · TRABAJO FUTURO ----------------------------------------------------------------
 \begin{frame}{Trabajo futuro}
   \begin{columns}[T]
@@ -45,7 +30,7 @@
       \tagbox{accent}{SOFISTICACIÓN OFENSIVA}
       \begin{itemize}\small
         \item \textbf{Direct/Indirect Syscalls} en los payloads (evasión de hooks en \texttt{ntdll.dll}, ETW-TI)
-        \item \textbf{BOF/COFF} y post-explotación .NET avanzada (exfiltración, cifrado simulado)
+        \item \textbf{BOF/COFF} y post-explotación .NET avanzada
       \end{itemize}
     \end{column}
     \begin{column}{0.48\textwidth}
@@ -53,7 +38,6 @@
       \begin{itemize}\small
         \item Explotación del dominio \textbf{AD}: Kerberoasting, Pass-the-Hash/Ticket, abuso de ACLs
         \item Validación frente a \textbf{EDR comerciales}
-        \item Evaluación empírica con \textbf{analistas reales}
       \end{itemize}
     \end{column}
   \end{columns}

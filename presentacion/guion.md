@@ -1,15 +1,16 @@
+## distribucion
 
+- presentacion: 1 minuto portada
+- motivacion: 5 minutos, historia intro metodologia
+- el incidente: 10 mins escenario cks y payloads
+- fin: resultados y conclusiones: 4 mins
 ---
 
 ## S1 · Portada
 
-**Pantalla:** título, autor, director, máster, fecha (placeholders `<AUTOR>`, `<DIRECTOR/A>`, `<MÁSTER>`, `<FECHA>` — rellenar en `presentacion.tex`).
-
 **Guion:**
 > presentacion
-> decir el nombre del trabajo
-
-**Visual:** portada limpia, sin imagen. Sobriedad.
+> decir el nombre del trabajomenos
 
 ---
 

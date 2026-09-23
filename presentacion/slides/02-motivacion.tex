@@ -1,34 +1,29 @@
 % ============================================================================
-% BLOQUE 1 — MOTIVACIÓN  (S3–S5)
+% BLOQUE 1 — MOTIVACIÓN
+% S3 Génesis · S4 La premisa · S5 Diferenciación
+% (La antigua "El problema: formación fragmentada" se eliminó.)
 % ============================================================================
 \section{Motivación}
 
-% --- S3 · EL PROBLEMA -------------------------------------------------------
-\begin{frame}{El problema: formación fragmentada}
-  \begin{columns}[T]
-    \begin{column}{0.52\textwidth}
-      \begin{itemize}
-        \item Técnicas ofensivas enseñadas \textbf{de forma aislada}
-        \item Artefactos forenses \textbf{descontextualizados}, sin el proceso que los generó
-        \item El analista reconoce \textbf{indicadores sueltos}, no la lógica encadenada del ataque
-        \item Resultado: detecta síntomas, \textbf{no razona causas}
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.44\textwidth}
-      \centering
-      \begin{tikzpicture}[node distance=0.35cm]
-        \node[nodo] (m1) {Módulo:\\inyección};
-        \node[nodo, below=of m1] (m2) {Módulo:\\persistencia};
-        \node[nodo, below=of m2] (m3) {Módulo:\\forense};
-        \node[right=1.1cm of m2, nodoattck, text width=3.1cm] (real) {\textbf{Intrusión real}\\acceso $\rightarrow$ evasión $\rightarrow$ persistencia $\rightarrow$ C2 $\rightarrow$ impacto};
-        \draw[flecharoja, dashed] (m1.east) -- (real.north west);
-        \draw[flecharoja, dashed] (m2.east) -- (real.west);
-        \draw[flecharoja, dashed] (m3.east) -- (real.south west);
-      \end{tikzpicture}
-      \par\vspace{0.6em}
-      {\scriptsize\color{midgray}Recursos parciales vs. cadena de intrusión real}
-    \end{column}
-  \end{columns}
+% --- S3 · GÉNESIS DEL TRABAJO (movida desde la apertura) --------------------
+\begin{frame}{Génesis del trabajo}
+  \vfill
+  \begin{center}
+  \begin{tikzpicture}[node distance=1.6cm]
+    \node[nodo, text width=3.0cm, minimum height=1.5cm] (v0)
+      {\textbf{Análisis de\\malware}};
+    \node[nodored, text width=3.0cm, minimum height=1.5cm, right=1.6cm of v0] (v1)
+      {\textbf{Malware real}\\y kill chains};
+    \node[nodoblue, text width=3.0cm, minimum height=1.5cm, right=1.6cm of v1] (v2)
+      {\textbf{Simulación de\\adversarios}};
+    \draw[flecha] (v0) -- (v1);
+    \draw[flecha] (v1) -- (v2);
+    \node[below=0.35cm of v0, font=\scriptsize, text=midgray] {punto de partida};
+    \node[below=0.35cm of v1, font=\scriptsize, text=midgray] {toma de conciencia};
+    \node[below=0.35cm of v2, font=\scriptsize, text=midgray] {reorientación};
+  \end{tikzpicture}
+  \end{center}
+  \vfill
 \end{frame}
 
 % --- S4 · LA PREMISA --------------------------------------------------------
@@ -42,7 +37,7 @@
   \vspace{1.2em}
   \begin{itemize}
     \item Marco: \textbf{simulación de adversarios} con fin \textbf{formativo} (no evaluación de controles)
-    \item El escenario completo ---ataque, documentación y artefactos--- es el recurso didáctico
+    \item El escenario completo ---documentación, artefactos y desarrollo de payloads
     \item El analista practica el incidente \textbf{de principio a fin}, en ambos sentidos
   \end{itemize}
   \vspace{0.6em}

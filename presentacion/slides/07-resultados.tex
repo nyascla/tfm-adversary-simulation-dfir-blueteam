@@ -1,87 +1,9 @@
 % ============================================================================
-% BLOQUE 6 — RESULTADOS  (S24–S27)
+% BLOQUE 6 — RESULTADOS
 % ============================================================================
 \section{Resultados}
 
-% --- S24 · CORPUS DE ARTEFACTOS ----------------------------------------------------
-\begin{frame}{Corpus de artefactos forenses generado}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \tagbox{blueteam}{ENDPOINT}
-      \begin{itemize}\small
-        \item \textbf{Volcado de RAM} completo de la estación
-        \item Event logs: PowerShell (4104), Sysmon, TaskScheduler, Security
-        \item Sistema de archivos: \textbf{\$MFT, Prefetch, Amcache}
-      \end{itemize}
-      \vspace{0.5em}
-      \tagbox{blueteam}{RED}
-      \begin{itemize}\small
-        \item Capturas y alertas \textbf{Suricata} (TLS, JA3/JA3S, beaconing)
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \tagbox{accent}{ADQUISICIÓN}
-      \begin{itemize}\small
-        \item \textbf{KAPE}: \texttt{!SANS\_Triage} + \texttt{EventLogs}
-        \item Cobertura de las 7 fases de la kill chain
-        \item Pack de evidencias publicado para el analista
-      \end{itemize}
-      \vspace{0.5em}
-      \begin{beamercolorbox}[rounded=true,sep=0.4em]{block body}
-        \centering\small
-        Cada acción ofensiva $\rightarrow$ al menos un artefacto observable.
-      \end{beamercolorbox}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-% --- S25 · TRAZABILIDAD BIDIRECCIONAL ------------------------------------------------
-\begin{frame}{Trazabilidad bidireccional acción $\leftrightarrow$ evidencia}
-  \centering\scriptsize
-  \renewcommand{\arraystretch}{1.25}
-  \rowcolors{2}{lightgray}{white}
-  \begin{tabularx}{\textwidth}{l l X}
-    \toprule
-    \textbf{Fase CKC} & \textbf{Técnica ATT\&CK} & \textbf{Artefacto principal} \\
-    \midrule
-    Entrega      & T1091 / T1674    & Eventos USB; Sysmon EID 1 (powershell $\leftarrow$ explorer) \\
-    Explotación  & T1059.001 / T1105 & PS EID 4104; Sysmon EID 3; \$MFT (\texttt{\$env:TEMP}) \\
-    Instalación  & T1574.001 / T1036.005 & \$MFT (copia/renombrado); Sysmon EID 11 + EID 7 \\
-    Persistencia & T1053            & TaskScheduler EID 106/200/201; XML de la tarea \\
-    C2           & T1620 / T1071.001 & RAM: región RWX \textit{unbacked}; Suricata (JA3, beaconing) \\
-    Acciones     & T1565            & Sysmon EID 11 (IOC); CLR en proceso no-.NET; USN Journal \\
-    \bottomrule
-  \end{tabularx}
-  \par\vspace{0.8em}
-  {\small El analista puede reconstruir el incidente \textbf{desde las evidencias} y verificar que no falta ninguna acción del adversario.}
-\end{frame}
-
-% --- S26 · VALIDACIÓN FORENSE ---------------------------------------------------------
-% (eliminada)
-
-% --- S27 · REPRODUCIBILIDAD ---------------------------------------------------
-\begin{frame}{Reproducibilidad total: la kill chain, paso a paso}
-  \begin{itemize}
-    \item \textbf{Guía hands-on} con \textbf{tabla maestra}: paso $\rightarrow$ repo $\rightarrow$ comando $\rightarrow$ evidencia en víctima
-    \item Tiempos estimados: Fase 1 $\approx$ 30\,min · Fase 2 $\approx$ 45--60\,min · Fase 3 $\approx$ 15\,min
-    \item Valores saneados (\texttt{<IP\_ATACANTE>}…); uso \textbf{exclusivo} en laboratorio controlado
-  \end{itemize}
-  \vspace{0.3em}
-  \centering\scriptsize
-  \renewcommand{\arraystretch}{1.15}
-  \rowcolors{2}{lightgray}{white}
-  \begin{tabularx}{\textwidth}{l X}
-    \toprule
-    \textbf{Repositorio (GitHub)} & \textbf{Qué permite ``jugar'' al lector} \\
-    \midrule
-    \texttt{nyascla/shellcode-toolkit} & Compilar la reverse shell real (NASM, x86/x64) y crear shellcodes propios desde plantillas PIC \\
-    \texttt{nyascla/dll-hijack-toolkit} & Regenerar el Stage 2 completo: \texttt{.def} con forwarders + stager con carga reflectiva \\
-    \texttt{nyascla/All-Things-Cybersecurity} & PoCs auxiliares: script BadUSB, bypasses de AMSI, assembly .NET final \\
-    \bottomrule
-  \end{tabularx}
-\end{frame}
-
-% --- S28 · ENTREGABLES ------------------------------------------------------------------
+% --- ENTREGABLES --------------------------------------------------------------------
 \begin{frame}{Entregables del trabajo}
   \begin{columns}[T]
     \begin{column}{0.31\textwidth}

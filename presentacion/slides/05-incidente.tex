@@ -1,10 +1,13 @@
 % ============================================================================
-% BLOQUE 4 — EL INCIDENTE  (S10–S16)
-% Formato fijo por fase: ACCIÓN (rojo) · ATT&CK (violeta) · EVIDENCIA (verde)
+% BLOQUE 4 — EL INCIDENTE + DESARROLLO OFENSIVO  (sección fusionada)
+% Recorrido por la Cyber Kill Chain con el formato fijo por fase:
+% ACCIÓN (rojo) · ATT&CK (violeta) · EVIDENCIA (verde).
+% Tras cada fase que introduce una técnica concreta se intercala la
+% diapositiva de desarrollo ofensivo correspondiente.
 % ============================================================================
-\section{El incidente}
+\section{El incidente y el desarrollo ofensivo}
 
-% --- S10 · VISIÓN GLOBAL ------------------------------------------------------
+% --- VISIÓN GLOBAL ------------------------------------------------------------
 \begin{frame}{La intrusión completa en la Cyber Kill Chain}
   \centering
   \resizebox{\textwidth}{!}{%
@@ -43,7 +46,7 @@
   {\small 4 etapas operativas (pre-ataque, Stage 1, Stage 2, impacto) · cada acción mapeada a ATT\&CK}
 \end{frame}
 
-% --- S11 · ENTREGA -------------------------------------------------------------
+% --- ENTREGA ------------------------------------------------------------------
 \begin{frame}{Entrega — BadUSB como vector de acceso físico}
   \begin{columns}[T]
     \begin{column}{0.33\textwidth}
@@ -76,7 +79,7 @@
   \end{beamercolorbox}
 \end{frame}
 
-% --- S12 · EXPLOTACIÓN (STAGE 1) ------------------------------------------------
+% --- EXPLOTACIÓN (STAGE 1) ------------------------------------------------------
 \begin{frame}{Explotación — Stage 1: de contacto físico a control remoto}
   \begin{columns}[T]
     \begin{column}{0.33\textwidth}
@@ -105,14 +108,60 @@
       \end{itemize}
     \end{column}
   \end{columns}
-  \vspace{0.8em}
-  \begin{beamercolorbox}[rounded=true,sep=0.4em]{block body}
-    \centering\small\itshape
-    Conexión saliente: atraviesa firewalls perimetrales que bloquearían una entrante.
-  \end{beamercolorbox}
 \end{frame}
 
-% --- S13 · INSTALACIÓN (STAGE 2) --------------------------------------------------
+% >>> DESARROLLO: evasión de AMSI (técnica citada en Explotación) ---------------
+\begin{frame}{Evasión de AMSI: memory patching via Reflection}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item AMSI inspecciona el script \textbf{antes} de ejecutarlo: es la primera defensa a neutralizar
+        \item Técnica 1: parchear \texttt{AmsiScanBuffer()} $\rightarrow$ retorno ``limpio'' (\texttt{E\_INVALIDARG}) — detectable
+        \item Técnica 2 (usada): \textbf{reflexión} sobre \texttt{AmsiUtils.amsiInitFailed = true} $\rightarrow$ AMSI se autodesactiva en la sesión
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.4cm]
+        \node[nodo, text width=3.4cm] (ps) {PowerShell\\script malicioso};
+        \node[nodored, below=of ps, text width=3.4cm] (amsi) {\texttt{amsi.dll}\\\texttt{AmsiScanBuffer()}};
+        \node[nodoblue, below=of amsi, text width=3.4cm] (ok) {AMSI ``falla'' $\rightarrow$\\ejecución permitida};
+        \draw[flecha] (ps) -- (amsi);
+        \draw[flecharoja, dashed] (amsi) -- node[right, font=\scriptsize]{patch / reflexión} (ok);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  {\small\itshape La DLL sigue cargada y operativa: el análisis queda desactivado desde dentro.}
+\end{frame}
+
+% >>> DESARROLLO: shellcode en ensamblador (reverse shell de Stage 1) -----------
+\begin{frame}[fragile]{Shellcode en ensamblador: los tres pilares}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item \textbf{PIC} — patrón \texttt{call-pop}: el código localiza su propia posición en memoria
+        \item \textbf{Runtime linking} — recorrido del \textbf{PEB} $\rightarrow$ Export Table $\rightarrow$ \texttt{func = base + RVA}; sin linker ni loader
+        \item \textbf{ABI} — alineación de pila 16\,B, \textit{shadow space} 32\,B, convención x86/x64
+        \item \textbf{Anti-análisis}: hashing de nombres de API (XOR + rotaciones), sin strings en claro
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{lstlisting}[language={[x86masm]Assembler}]
+_start:
+    call geteip   ; EIP -> pila
+geteip:
+    pop edx       ; edx = posicion
+    lea edx, [edx - 5]
+      \end{lstlisting}
+      \vspace{0.3em}
+      \centering\scriptsize\color{midgray}
+      Patrón \texttt{call-pop}: el shellcode recupera su propia dirección.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- INSTALACIÓN (STAGE 2) ------------------------------------------------------
 \begin{frame}{Instalación — Stage 2: DLL Hijacking sobre Calibre}
   \begin{columns}[T]
     \begin{column}{0.33\textwidth}
@@ -148,7 +197,35 @@
   \end{beamercolorbox}
 \end{frame}
 
-% --- S14 · PERSISTENCIA ------------------------------------------------------------
+% >>> DESARROLLO: weaponización del DLL Hijacking (Side Loading + Proxying) -----
+\begin{frame}{Weaponización del DLL Hijacking: Side Loading + Proxying}
+  \begin{columns}[T]
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item \textbf{Side Loading}: DLL maliciosa junto al EXE copiado a ruta escribible (posición 1 del orden de búsqueda)
+        \item \textbf{Proxying}: exportaciones reenviadas a la DLL original vía fichero \texttt{.def} (ordinales conservados)
+        \item Objetivo real: \texttt{calibre-launcher.dll} (catálogo \textit{HijackLibs})
+        \item Script Python propio genera el \texttt{.def}; compilación con \texttt{mingw}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.45cm]
+        \node[nodo, text width=3.5cm, inner sep=6pt] (exe) {\texttt{calibre-debug.exe}\\(legítimo)};
+        \node[nodored, below=of exe, text width=3.5cm, inner sep=6pt] (mal) {\texttt{calibre-launcher.dll}\\\textbf{maliciosa (proxy)}};
+        \node[nodoblue, below=of mal, text width=3.5cm, inner sep=6pt] (orig) {\texttt{\scriptsize calibre-launcher-old.dll}\\(original renombrada)};
+        \node[nodored, right=0.7cm of mal, text width=2.4cm] (impl) {carga implante\\en memoria};
+        \draw[flecha] (exe) -- node[right, font=\scriptsize]{carga} (mal);
+        \draw[flecha] (mal) -- node[right, font=\scriptsize]{reenvía exportaciones} (orig);
+        \draw[flecharoja] (mal) -- (impl);
+      \end{tikzpicture}
+      \par\vspace{0.3em}
+      {\scriptsize\color{midgray}MitM dentro del cargador de DLLs: funcionalidad intacta + código ofensivo}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- PERSISTENCIA ---------------------------------------------------------------
 \begin{frame}[fragile]{Persistencia — tarea programada con LOLBins}
   \begin{columns}[T]
     \begin{column}{0.33\textwidth}
@@ -182,7 +259,7 @@ schtasks /create /tn "CalibreUpdater" /sc daily /st 09:00
   \end{lstlisting}
 \end{frame}
 
-% --- S15 · MANDO Y CONTROL ------------------------------------------------------------
+% --- MANDO Y CONTROL ------------------------------------------------------------
 \begin{frame}{Mando y Control — implante Sliver 100\,\% en memoria}
   \begin{columns}[T]
     \begin{column}{0.33\textwidth}
@@ -217,7 +294,39 @@ schtasks /create /tn "CalibreUpdater" /sc daily /st 09:00
   \end{beamercolorbox}
 \end{frame}
 
-% --- S16 · ACCIONES SOBRE EL OBJETIVO ------------------------------------------------
+% >>> DESARROLLO: Reflective Loading (implante del C2) --------------------------
+\begin{frame}{Reflective Loading: el implante nunca toca disco}
+  \begin{columns}[T]
+    \begin{column}{0.44\textwidth}
+      \begin{enumerate}\small
+        \item DLL del implante como \textbf{bytes en memoria} (descargada del C2)
+        \item Procesar cabeceras \textbf{PE} (\texttt{SizeOfImage})
+        \item Reservar memoria y copiar cabeceras
+        \item \textbf{Mapear secciones} a sus RVA
+        \item Resolver la \textbf{IAT} (imports)
+        \item Aplicar relocaciones
+        \item Invocar \texttt{DllMain}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.4cm]
+        \node[nodored, text width=3.6cm] (net) {bytes PE\\desde C2 (HTTPS)};
+        \node[nodo, below=of net, text width=3.6cm] (mem) {región de memoria RWX\\\textit{unbacked} (sin disco)};
+        \node[nodoblue, below=of mem, text width=3.6cm] (imp) {implante\\Sliver activo};
+        \draw[flecharoja] (net) -- (mem);
+        \draw[flecharoja] (mem) -- (imp);
+      \end{tikzpicture}
+      \par\vspace{0.5em}
+      \begin{itemize}\small
+        \item Sin \texttt{LoadLibrary} $\rightarrow$ evita hooks
+        \item Evidencia: \textbf{solo en el volcado de RAM}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- ACCIONES SOBRE EL OBJETIVO -------------------------------------------------
 \begin{frame}{Acciones sobre el objetivo — impacto simulado controlado}
   \begin{columns}[T]
     \begin{column}{0.33\textwidth}
@@ -250,3 +359,33 @@ schtasks /create /tn "CalibreUpdater" /sc daily /st 09:00
     Misma capacidad que un cifrado masivo o una exfiltración: el laboratorio lo demuestra sin destruir nada.
   \end{beamercolorbox}
 \end{frame}
+
+% >>> DESARROLLO: post-explotación con assemblies .NET --------------------------
+\begin{frame}{Post-explotación: assemblies .NET en memoria}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Sliver carga el \textbf{CLR} dentro del proceso anfitrión (\textit{runtime hosting})
+        \item El assembly (C\# $\rightarrow$ IL) se ejecuta \textbf{in-process}, como un shellcode gestionado
+        \item Acción final del escenario: escritura del IOC controlado en el escritorio
+        \item Alternativa documentada: ejecución en \textbf{proceso sacrificado}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.4cm]
+        \node[nodored, text width=3.2cm] (imp) {implante Sliver\\(proceso Calibre)};
+        \node[nodo, below=of imp, text width=3.2cm] (clr) {CLR (.NET Framework)\\cargado dinámicamente};
+        \node[nodoblue, below=of clr, text width=3.2cm] (asm) {assembly .NET\\en memoria};
+        \draw[flecharoja] (imp) -- (clr);
+        \draw[flecharoja] (clr) -- (asm);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  \begin{beamercolorbox}[rounded=true,sep=0.4em]{block body}
+    \centering\small\itshape
+    Indicador forense clave: el CLR aparece en un proceso que no es una aplicación .NET.
+  \end{beamercolorbox}
+\end{frame}
+
